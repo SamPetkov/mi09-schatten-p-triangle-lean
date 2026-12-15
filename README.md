@@ -4,6 +4,18 @@
 
 How does the triangle constant of the arithmetic symmetric modulus vary with the Schatten exponent? The [lower-bound argument](MI09Schatten/LowerBoundsAllPAndPitchfork.lean) examines explicit examples, including the sign change for a rank-one family in dimension three. The [upper-bound argument](MI09Schatten/OperatorContractionAndWordExpansions.lean) treats integral, smaller and larger exponents separately.
 
+<!-- mathematical-illustration -->
+## When does breaking symmetry make the triangle inequality harder to satisfy?
+
+For numbers, the absolute value of a sum never exceeds the sum of the absolute values. A matrix has two natural absolute values. Average them to obtain $S(A)$, then compare the size of $S(A+B)$ with that of $S(A)+S(B)$. Measured in the Schatten $p$-norm, the ratio can exceed one.
+
+For two rank-one $3\times3$ matrices, a parameter $t$ shifts weight from one side to the other. At $t=0$ the ratio equals D. Hernandez’s lower bound $L_p$. The paper shows that the curvature there changes sign at $p_*\approx1.41547$. For $1<p<p_*$, a small shift in either direction improves the bound. At $p=1.25$, even $t=0.4$ raises the ratio from about $1.003004$ to $1.003059$.
+
+![A graph of the ratio relative to its symmetric value develops two peaks as the Schatten exponent falls below 1.41547.](docs/intuition/motion.gif)
+
+The peaks are numerical samples of the paper’s family at $s=2^{1-1/p}$, so they give lower bounds without establishing the optimum over all matrices. [Reproduce the animation](docs/intuition/make_motion.py)
+<!-- /mathematical-illustration -->
+
 ## What the proof covers
 
 **The upper bounds are conditional in Lean.** Inspect `Theorem2IntInputs`, `Theorem2Lt2Inputs` and `Theorem2Gt2Inputs` for the required operator inequalities. A sign certificate for one explicit family does not give a global optimum over all matrices.
