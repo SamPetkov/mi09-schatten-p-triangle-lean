@@ -1,5 +1,7 @@
 # Schatten triangle constants away from the Frobenius norm
 
+[Single-column PDF](reading-edition/main.pdf) · [LaTeX source](reading-edition/main.tex)
+
 **Samuil Petkov** · [Hexagon 2612.01739v1](https://hexagonmath.org/2612.01739v1) · [Lean sources](MI09Schatten/) · [Arithmetic checks](anc/)
 
 How does the triangle constant of the arithmetic symmetric modulus vary with the Schatten exponent? The [lower-bound argument](MI09Schatten/LowerBoundsAllPAndPitchfork.lean) examines explicit examples, including the sign change for a rank-one family in dimension three. The [upper-bound argument](MI09Schatten/OperatorContractionAndWordExpansions.lean) treats integral, smaller and larger exponents separately.

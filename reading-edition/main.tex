@@ -1,0 +1,1517 @@
+\documentclass[10pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!55!black]{hyperref}
+
+\def\UrlBreaks{\do\/\do\_\do\-\do\.\do\:}
+\def\UrlBigBreaks{\do\/\do\_}
+\urlstyle{tt}
+
+\newcommand{\leanid}[1]{{\normalfont\small\nolinkurl{#1}}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\M}[1]{M_{#1}(\C)}
+\newcommand{\Mp}[1]{M_{#1}(\C)_+}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ReTr}{\operatorname{Re}\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sym}{\mathrm{sym}}
+\newcommand{\F}{\mathrm{F}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\title[Non-Frobenius Schatten-$p$ Triangle Constants]{Non-Frobenius
+Schatten-\texorpdfstring{\lowercase{$p$}}{p} Triangle Constants for the
+Arithmetic Symmetric Modulus: Universal Upper Bounds, Fixed-Dimension
+All-\texorpdfstring{\lowercase{$p$}}{p} Lower Bounds, Parity Monotonicity,
+and a Rank-One Pitchfork Bifurcation at Dimension Three}
+
+\author{Samuil Petkov}
+\address{Department of Physics, \'{E}cole normale sup\'{e}rieure, Universit\'{e} PSL, Paris, France}
+\date{11 December 2026}
+
+\subjclass[2020]{Primary 15A45, 15A60, 47A30; Secondary 47B10, 68V20}
+\keywords{Arithmetic symmetric modulus, Schatten $p$-norms, matrix triangle inequalities,
+operator square-root contraction, pitchfork bifurcation, Lean 4 formal verification}
+
+\definecolor{CrossRef}{HTML}{174CA0}
+\definecolor{CitationGreen}{HTML}{006955}
+\definecolor{ExternalLink}{HTML}{802F3E}
+\definecolor{ProofLink}{HTML}{693A90}
+\hypersetup{colorlinks=true,linkcolor=CrossRef,citecolor=CitationGreen,urlcolor=ExternalLink,filecolor=ProofLink,pdfborder={0 0 0}}
+\providecommand{\proofhref}[2]{\href{#1}{\textcolor{ProofLink}{#2}}}
+\begin{document}
+
+\begin{abstract}
+For a complex matrix $A \in \M{n}$, let $S(A) := \tfrac{1}{2}(|A| + |A^*|)$ denote its
+arithmetic symmetric modulus, where $|A| = (A^* A)^{1/2}$. Problem~1.17 of T.~Zhang
+(\texttt{arXiv:2603.01046}), Problem~7.14 of J.-C.~Bourin and T.~Zhang
+(\texttt{arXiv:2610.30538}), and OpenProblemsInNLA \texttt{MI-09} ask for the sharp
+Schatten-$p$ triangle constants
+$c_p^{\sym}(m, n) := \sup \|S(\sum_{k=1}^m A_k)\|_p / \|\sum_{k=1}^m S(A_k)\|_p$
+and their dimension-free supremum $c_p^{\sym}$, where the baseline universal bound is
+$B_{\mathrm{BZ}}(p) = \min(2^{1-1/p}, \sqrt{2})$.
+Explicitly crediting prior Frobenius ($p = 2$) advances by Yi~Yu
+(\texttt{doi:10.5281/zenodo.24658455}) and growing-dimension $(1,2)$ constructions by
+Carptopus (\texttt{doi:10.5281/zenodo.23395582}), together with D.~Hernandez's all-$p$
+dimension-two constants and $n \ge 3$ lower bound
+$L_p = (2^{(p-3)/2} + 2^{-(p+1)/2})^{1/p}$, we make no priority claim at $p = 2$ and
+establish four strictly non-Frobenius ($p \neq 2$) results alongside a standalone operator
+contraction inequality, accompanied by a $7{,}304$-line Lean~4.27.0 formalization
+($3$ modules, $43/43$ audited declarations strictly within
+\texttt{[propext, Classical.choice, Quot.sound]}, zero \texttt{sorry} or custom axioms)
+and a $50$-digit symbolic/numerical verification suite.
+First, for all complex positive semidefinite $P, N \in \Mp{n}$ and
+$X = (P^{1/2} N P^{1/2})^{1/2}$, we prove unconditionally in Lean~4 the sharp contraction
+$(\ReTr(PN))^3 \le \|N\|_{\F}^2 (\ReTr(PX))^2$ and $\|X - P\|_{\F}^2 \le \|N - P\|_{\F}^2$.
+Second, combining block-PSD norm inequalities with exact noncommutative trace word
+expansions---including an unconditional $p = 4$ word inequality and a singular-valid
+$p = 5$ separated-word Frobenius factorization---we strictly improve $B_{\mathrm{BZ}}(p)$
+universally across $p \in [1.54073, 2) \cup (2, 3.6276] \cup \{4, 5\}$, obtaining
+$c_3^{\sym} \le 1.227413$, $c_4^{\sym} \le 1.320219$, and $c_5^{\sym} \le 1.385484$ (all
+strictly below $\sqrt{2}$), with certified crossover brackets
+$p_{\mathrm{lo}} \in (1.54072, 1.54073)$ and $p_{\mathrm{hi}} \in (3.6276, 3.6277)$.
+Third, we prove unconditionally in Lean~4 that a fixed two-matrix ($m = 2$) real family
+at dimension $n = 5$ strictly beats $L_p$ for every finite $p \in (1, \infty)$, and that
+the palindromic weighted-shift constants satisfy strict parity monotonicity
+$K_p^{(n)} < K_p^{(n+2)}$ for all $n \ge 3$ and $p \in (1, \infty)$.
+Fourth, at the minimal non-trivial dimension $n = 3$ with $m = 2$ rank-one matrices, we
+prove unconditionally in Lean~4 that a symmetry-breaking pitchfork bifurcation occurs at a
+unique analytic threshold $p_* = 1.41546662\ldots \in (1.4154, 1.4155)$, yielding strict
+improvements over $L_p$ for every $p \in (1, p_*)$ together with an explicit rational-parameter
+witness at $p = 5/4$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, Prior Art, and Summary of Main Results}
+\label{sec:intro}
+
+\subsection{The arithmetic symmetric modulus and Problem \texttt{MI-09}}
+For a complex matrix $A \in \M{n}$, the right and left operator moduli are the positive
+semidefinite matrices $|A| := (A^* A)^{1/2}$ and $|A^*| := (A A^*)^{1/2}$. Unlike the
+scalar absolute value, the right modulus does not satisfy an operator triangle inequality
+$|A+B| \le |A|+|B|$, nor even a norm triangle inequality $\||A+B|\|_p \le \||A|+|B|\|_p$
+for general Schatten $p$-norms without a multiplicative constant. To restore adjoint
+symmetry, Bourin--Lee~\cite{BourinLee2026}, Zhang~\cite{Zhang2026}, and
+Bourin--Zhang~\cite{BourinZhang2026} studied the \emph{arithmetic symmetric modulus}
+\begin{equation}\label{eq:sym-modulus-def}
+  S(A) = |A|_{\sym} := \frac{|A| + |A^*|}{2} \in \Mp{n}.
+\end{equation}
+For $H \in \Mp{n}$ with eigenvalues $\lambda_1(H), \dots, \lambda_n(H) \ge 0$ and any
+$p \in [1, \infty)$, the Schatten $p$-norm is
+\begin{equation}\label{eq:schatten-p-def}
+  \|H\|_p := \bigl(\Tr(H^p)\bigr)^{1/p} = \Biggl(\sum_{i=1}^n \lambda_i(H)^p\Biggr)^{1/p},
+\end{equation}
+extended to arbitrary $X \in \M{n}$ by $\|X\|_p := \||X|\|_p$, while $\|X\|_\infty$ denotes
+the operator norm and $\|X\|_{\F} := \|X\|_2 = (\ReTr(X^* X))^{1/2}$ the Frobenius
+(Hilbert--Schmidt) norm.
+
+Problem~\texttt{MI-09} of \texttt{OpenProblemsInNLA}~\cite{OpenProblemsInNLA},
+formulated as Problem~1.17 of Zhang~\cite{Zhang2026} and Problem~7.14 of Bourin and
+Zhang~\cite{BourinZhang2026}, asks for the sharp triangle constants
+\begin{equation}\label{eq:cp-sym-def}
+  c_p^{\sym}(m, n)
+  := \sup_{\substack{A_1, \dots, A_m \in \M{n} \\ \sum_{k=1}^m S(A_k) \neq 0}}
+     \frac{\bigl\|S\bigl(\sum_{k=1}^m A_k\bigr)\bigr\|_p}{\bigl\|\sum_{k=1}^m S(A_k)\bigr\|_p},
+  \qquad
+  c_p^{\sym} := \sup_{m, n \ge 1} c_p^{\sym}(m, n).
+\end{equation}
+At $p = 1$, we have $\Tr(S(A)) = \Tr(|A|) = \|A\|_1$, so the ordinary triangle inequality
+for $\|\cdot\|_1$ forces $c_1^{\sym}(m, n) = 1$ for all $m, n \ge 1$. For $p \in (1, \infty)$,
+Bourin--Lee~\cite{BourinLee2026} proved the universal upper bound $c^{\sym} \le \sqrt{2}$
+for every unitarily invariant norm, and Zhang~\cite{Zhang2026} (see also
+Bourin--Zhang~\cite{BourinZhang2026}) combined this with the trace-norm interpolation
+bound $2^{1-1/p}$ to obtain the baseline universal threshold
+\begin{equation}\label{eq:bz-baseline}
+  c_p^{\sym} \le B_{\mathrm{BZ}}(p) := \min\!\bigl(2^{1 - 1/p},\, \sqrt{2}\bigr)
+  \qquad (p \in [1, \infty)).
+\end{equation}
+Determining whether $B_{\mathrm{BZ}}(p)$ can be strictly improved across non-Frobenius
+exponents $p \neq 2$, and determining how lower-bound constructions behave as functions of
+dimension $n$, summand count $m$, and exponent $p$, remained open in~\cite{Zhang2026,BourinZhang2026}.
+
+\subsection{Explicit prior-art attribution and scope}
+Significant progress on \texttt{MI-09} has already been achieved in late~2026, especially
+for the Frobenius exponent $p = 2$, dimension $n = 2$, and growing-dimension constructions.
+We credit all prior contributions explicitly:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{J.-C.~Bourin, E.-Y.~Lee, and T.~Zhang}
+  (\cite{BourinLee2026,Zhang2026,BourinZhang2026}): formulated the arithmetic symmetric
+  modulus problem and proved the universal baseline~\eqref{eq:bz-baseline}.
+  \item \textbf{Yi~Yu} (\cite{Yu2026}, 29~November~2026): proved the tighter universal
+  Frobenius ($p = 2$) upper bound $c_2^{\sym} \le 1.047488\ldots < 419/400$, computed the
+  exact dimension-four quartic constant $C_4$, and constructed rational two-matrix
+  ($m = 2$) Frobenius witnesses at $n = 4$ and $n = 6$.
+  \item \textbf{Carptopus} (\cite{Carptopus2026}, 15~October~2026): determined the exact
+  dimension-two constants $c_p^{\sym}(m, 2)$ for all finite $p \in (1, \infty)$ (extending
+  M.~J.~Colbrook's 11~September~2026 $p = \infty$ resolution on \texttt{OpenProblemsInNLA}),
+  established the balanced block-PSD cone equivalence (Proposition~2.1 of~\cite{Carptopus2026}),
+  and showed that the natural nilpotent curve (subsequently formulated as $L_p$
+  in~\cite{Hernandez2026}) fails in some growing finite dimension $n(p)$ for every
+  $p \in (1, 2)$.
+  \item \textbf{Danilo Hernandez} (\cite{Hernandez2026}, 1~December~2026): determined the
+  exact dimension-two constants for every individual unitarily invariant norm on $\M{2}$
+  and established the explicit $n \ge 3$ lower bound
+  \begin{equation}\label{eq:hernandez-Lp}
+    c_p^{\sym}(2, 3) \ge L_p := \bigl(2^{(p-3)/2} + 2^{-(p+1)/2}\bigr)^{1/p}
+    \qquad (p \in (1, \infty)),
+  \end{equation}
+  achieved by a balanced $3 \times 3$ shift-like two-matrix family.
+\end{itemize}
+
+\noindent\textbf{Explicit non-claim at $p = 2$.}
+This paper makes \emph{no priority claim} at the Frobenius exponent $p = 2$ (neither for
+universal upper bounds nor for dimension-four Frobenius lower bounds). Every main theorem
+below targets strictly non-Frobenius exponents $p \neq 2$, together with a standalone
+all-dimension operator square-root contraction inequality (Lemma~1B) of independent
+interest in matrix analysis.
+
+\subsection{Summary of main results}
+Our work establishes four non-Frobenius results plus a standalone operator contraction,
+supported by a modular Lean~4.27.0 formalization and a $50$-digit Python verifier:
+
+\begin{enumerate}[leftmargin=1.8em,label=\textbf{(\arabic*)}]
+  \item \textbf{Standalone Operator Square-Root Contraction (Lemma~1B, Theorem~\ref{thm:lemma1b}).}
+  For every $n \ge 1$ and all complex positive semidefinite matrices $P, N \in \Mp{n}$
+  (including rank-deficient matrices), setting $X := (P^{1/2} N P^{1/2})^{1/2}$,
+  \begin{equation}\label{eq:intro-lemma1b}
+    \bigl(\ReTr(PN)\bigr)^3 \le \|N\|_{\F}^2 \bigl(\ReTr(PX)\bigr)^2
+    \qquad\text{and}\qquad
+    \|X - P\|_{\F}^2 \le \|N - P\|_{\F}^2.
+  \end{equation}
+  This is proved unconditionally in Lean~4 (\leanid{MI09.Upper.mi09_sqrt_contraction}).
+
+  \item \textbf{Universal Non-Frobenius Upper Bounds (Theorem~\ref{thm:upper-master}).}
+  By coupling the block-PSD reduction with King's $2\times 2$ block trace-norm
+  inequalities~\cite{King2003}, Clarkson--McCarthy inequalities~\cite{McCarthy1967},
+  Bhatia--Kittaneh AM--GM~\cite{BhatiaKittaneh1990}, Araki--Lieb--Thirring
+  inequalities~\cite{LiebThirring1976,Araki1990}, and exact noncommutative cyclic trace
+  word expansions of $(P + Q)^p$ at $p \in \{3, 4, 5\}$---including an unconditional
+  $p = 4$ word inequality (\leanid{MI09.Upper.word_ineq_p4_unconditional}) and a
+  singular-valid $p = 5$ separated-word Frobenius factorization
+  (\leanid{MI09.Upper.p5_separated_word_factorization})---we prove that for every
+  $m, n \ge 1$,
+  \begin{align}
+    c_p^{\sym}(m, n) &< 2^{1 - 1/p} = B_{\mathrm{BZ}}(p)
+      &&\text{for all } p \in [1.54073,\, 2), \label{eq:intro-lt2}\\
+    c_p^{\sym}(m, n) &< \sqrt{2} = B_{\mathrm{BZ}}(p)
+      &&\text{for all } p \in (2,\, 3.6276], \label{eq:intro-gt2}\\
+    c_3^{\sym} \le 1.227413, \qquad
+    c_4^{\sym} &\le 1.320219, \qquad
+    c_5^{\sym} \le 1.385484 < \sqrt{2}. \label{eq:intro-p345}
+  \end{align}
+  Moreover, the scalar threshold crossovers of the two continuous families are rigorously
+  bracketed inside $p_{\mathrm{lo}} \in (1.54072, 1.54073)$ and
+  $p_{\mathrm{hi}} \in (3.6276, 3.6277)$
+  (\leanid{MI09.Upper.thm2_scalar_lt2_crossover_lower},
+  \leanid{MI09.Upper.thm2_scalar_gt2_crossover_upper}).
+
+  \item \textbf{Fixed-Dimension $(n=5, m=2)$ All-$p$ Lower Bounds and Strict Parity
+  Monotonicity (Theorem~\ref{thm:3C}).}
+  In contrast to growing-dimension constructions on $(1, 2)$, we exhibit an explicit
+  two-matrix real family $(A_1, A_2)$ at \emph{fixed} dimension $n = 5$ and \emph{fixed}
+  summand count $m = 2$ that strictly beats Hernandez's bound $L_p$ for \emph{every}
+  finite $p \in (1, \infty)$ (\leanid{MI09.Lower.mi09_thm3C_dim5_beats_hernandez}).
+  Extending the same explicit-$\delta$ tail-padding mechanism to the palindromic
+  weighted-shift family $K_p^{(n)}$ ($n \ge 3$), we prove strict parity monotonicity
+  \begin{equation}\label{eq:intro-parity}
+    1 < K_p^{(n)} < K_p^{(n+2)} \le c_p^{\sym}(2, n+2)
+    \qquad\text{for all } n \ge 3 \text{ and all } p \in (1, \infty)
+  \end{equation}
+  (\leanid{MI09.Lower.Kpow_gt_one_and_strict_mono},
+  \leanid{MI09.Lower.mi09_thm3C_parity_strict_mono}), resolving simplex attainment, both
+  base cases ($n = 3$ and $n = 4$), and boundary-zero elimination completely unconditionally
+  in Lean~4.
+
+  \item \textbf{Dimension-Three Rank-One Pitchfork Bifurcation (Theorem~\ref{thm:3E}).}
+  At the minimal non-trivial dimension $n = 3$ with $m = 2$ real rank-one matrices,
+  symmetry breaking around Hernandez's $n = 3$ balanced point is governed by an explicit
+  second-variation function $g(p)$. We prove analytically and unconditionally in Lean~4
+  that $g(p)$ has a \emph{unique} zero $p_* = 1.41546662\ldots \in (1.4154, 1.4155)$ on
+  $(1, \infty)$, with $g(p) > 0$ for all $p \in (1, p_*)$ and $g(p) < 0$ for all
+  $p \in (p_*, \infty)$ (\leanid{MI09.Lower.mi09_thm3E_pitchfork_unique_threshold}).
+  Consequently, $c_p^{\sym}(2, 3) > L_p$ holds strictly via real rank-one pairs for every
+  $p \in (1, p_*)$ (\leanid{MI09.Lower.mi09_thm3E_dim3_beats_hernandez_all_lt_pstar}),
+  accompanied by a concrete rational-parameter $3 \times 3$ rank-one witness at $p = 5/4$
+  (\leanid{MI09.Lower.mi09_thm3E_dim3_witness_p_five_fourths}).
+\end{enumerate}
+
+\subsection{Transparency of the Lean 4.27.0 formalization}
+To make explicit what is machine-checked inside Lean~4 versus proved on
+paper from classical operator inequalities not yet in Mathlib~v4.27.0, we distinguish two
+exact layers (detailed in Section~\ref{sec:verification}):
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Unconditional Lean~4 kernel proofs (zero external hypotheses):}
+  Every theorem and audited supporting lemma in Module~2 (the source file
+  {\small\texttt{LowerBoundsAllPAndPitchfork.lean}}, covering Theorems~\ref{thm:3C}
+  and~\ref{thm:3E}: $9$ exported theorems and $10$ audited lemmas) is proved completely
+  unconditionally directly over \texttt{Matrix (Fin 5) (Fin 5) $\C$},
+  \texttt{Matrix (Fin 3) (Fin 3) $\C$}, and \texttt{stdSimplex}. Likewise, Module~1
+  ({\small\texttt{OperatorContractionAndWordExpansions.lean}}) proves Lemma~1B
+  (\leanid{MI09.Upper.mi09_sqrt_contraction}), all three cyclic trace word expansions,
+  eigenbasis AM--GM, Frobenius Cauchy--Schwarz, the $p = 4$ word inequality
+  (\leanid{MI09.Upper.word_ineq_p4_unconditional}), the singular-valid $p = 5$
+  separated-word Frobenius factorization
+  (\leanid{MI09.Upper.p5_separated_word_factorization}), and all $9$ scalar optimization
+  and crossover theorems completely unconditionally.
+  \item \textbf{Named \texttt{Prop} interfaces for classical operator inequalities (zero
+  custom axioms):} In Module~1, the classical theorems of Araki--Lieb--Thirring
+  (1976/1990), King (2003, Theorem~1), Clarkson--McCarthy (1967, Theorem~2.6), and
+  Bhatia--Kittaneh (1990, Theorem~1) are isolated explicitly as four named \texttt{Prop}
+  hypotheses (\leanid{MI09.Upper.ArakiLiebThirring},
+  \leanid{MI09.Upper.Theorem2Lt2Inputs}, \leanid{MI09.Upper.Theorem2Gt2Inputs}, and
+  \leanid{MI09.Upper.Theorem2IntInputs}) passed to the conditional word inequalities
+  (\leanid{MI09.Upper.word_ineq_p3}, \leanid{MI09.Upper.word_ineq_p5}) and master assembly
+  theorems (\leanid{MI09.Upper.mi09_thm2_p3}, \leanid{MI09.Upper.mi09_thm2_p4},
+  \leanid{MI09.Upper.mi09_thm2_p5}, \leanid{MI09.Upper.mi09_thm2_lt2_strict_beats_zhang},
+  \leanid{MI09.Upper.mi09_thm2_gt2_strict_beats_zhang}). No custom Lean \texttt{axiom} is
+  declared anywhere; Section~\ref{subsec:operator-bridge} gives complete mathematical proofs
+  discharging every field of these four structures from the cited classical theorems.
+\end{itemize}
+
+\section{Block-PSD Reduction and Operator Square-Root Contraction}
+\label{sec:prelim}
+
+\subsection{Block positive semidefinite reduction and the \texorpdfstring{$G = 0$}{G = 0} edge case}
+Let $A_1, \dots, A_m \in \M{n}$ be arbitrary complex matrices, and set
+\begin{equation}\label{eq:PQTD-def}
+\begin{aligned}
+  T &:= \sum_{k=1}^m A_k, &
+  P &:= \sum_{k=1}^m |A_k^*| \in \Mp{n}, \\
+  Q &:= \sum_{k=1}^m |A_k| \in \Mp{n}, &
+  D &:= \sum_{k=1}^m S(A_k) = \frac{P + Q}{2} \in \Mp{n}.
+\end{aligned}
+\end{equation}
+
+\begin{lemma}[Block-PSD reduction and cross-norm bounds]\label{lem:block-psd}
+With $T, P, Q, D$ defined by~\eqref{eq:PQTD-def}, the following hold:
+\begin{enumerate}[leftmargin=1.8em,label=(\roman*)]
+  \item The $2n \times 2n$ block matrix
+  $H_{PQ} := \begin{psmallmatrix} P & T \\ T^* & Q \end{psmallmatrix}$
+  is positive semidefinite, and there exists a contraction $K \in \M{n}$
+  ($\|K\|_\infty \le 1$) such that $T = P^{1/2} K Q^{1/2}$.
+  \item For every $p \in [1, \infty)$, let
+  \begin{equation}\label{eq:GC-def}
+    G := \sqrt{\|P\|_p \|Q\|_p} \ge 0, \qquad
+    C := \|P^{1/2} Q^{1/2}\|_p = \bigl(\Tr((P^{1/2} Q P^{1/2})^{p/2})\bigr)^{1/p} \ge 0.
+  \end{equation}
+  Then $0 \le C \le G$, $\|T\|_p \le G$, and $G = 0 \implies S(T) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For each $k \in \{1, \dots, m\}$, let $A_k = U_k |A_k|$ be a polar decomposition with
+unitary $U_k \in \M{n}$, so that $|A_k^*| = U_k |A_k| U_k^*$. Then
+\[
+  \begin{pmatrix} |A_k^*| & A_k \\ A_k^* & |A_k| \end{pmatrix}
+  = \begin{pmatrix} U_k |A_k|^{1/2} \\ |A_k|^{1/2} \end{pmatrix}
+    \begin{pmatrix} |A_k|^{1/2} U_k^* & |A_k|^{1/2} \end{pmatrix} \ge 0.
+\]
+Summing over $k = 1, \dots, m$ yields $H_{PQ} \ge 0$. By the standard characterization of
+$2\times 2$ block positive semidefinite matrices~\cite[Theorem~7.7.9]{HornJohnson2013}
+(see also~\cite[Proposition~1.3.2]{Bhatia2007}), there exists a contraction $K \in \M{n}$
+with $\|K\|_\infty \le 1$ such that $T = P^{1/2} K Q^{1/2}$, proving~(i).
+
+For~(ii), $(P^{1/2} Q^{1/2})^* (P^{1/2} Q^{1/2}) = Q^{1/2} P Q^{1/2}$ shares the same
+non-zero eigenvalues as $P^{1/2} Q P^{1/2}$, confirming the second equality
+in~\eqref{eq:GC-def}. By H\"{o}lder's inequality for Schatten norms~\cite[Corollary~IV.2.6]{Bhatia1997},
+\[
+  C = \|P^{1/2} Q^{1/2}\|_p \le \|P^{1/2}\|_{2p} \|Q^{1/2}\|_{2p}
+    = \|P\|_p^{1/2} \|Q\|_p^{1/2} = G,
+\]
+and similarly
+\[
+  \|T\|_p = \|P^{1/2} K Q^{1/2}\|_p
+  \le \|P^{1/2}\|_{2p} \|K\|_\infty \|Q^{1/2}\|_{2p} \le G.
+\]
+Finally, if $G = 0$, then $\|T\|_p = 0$, hence $T = 0$ and $S(T) = 0$.
+\end{proof}
+
+\subsection{Standalone operator square-root contraction (Lemma~1B)}
+We next establish a sharp all-dimension Frobenius contraction for the operator geometric
+product $X = (P^{1/2} N P^{1/2})^{1/2}$ of two arbitrary complex positive semidefinite
+matrices. Notably, the proof handles singular (rank-deficient) matrices cleanly using a
+polar partial isometry constructed via the spectral pseudoinverse
+(\leanid{MI09.Upper.psdPinv}, \leanid{MI09.Upper.psdProj}).
+
+\begin{theorem}[Operator square-root contraction, Lemma~1B;
+\leanid{MI09.Upper.mi09_sqrt_contraction}]\label{thm:lemma1b}
+Let $n \ge 1$ and let $P, N \in \Mp{n}$ be arbitrary complex positive semidefinite
+matrices (possibly singular). Define $X := (P^{1/2} N P^{1/2})^{1/2} \in \Mp{n}$. Then:
+\begin{align}
+  \bigl(\ReTr(PN)\bigr)^3 &\le \|N\|_{\F}^2 \bigl(\ReTr(PX)\bigr)^2, \label{eq:lemma1b-cubic}\\
+  \|X - P\|_{\F}^2 &\le \|N - P\|_{\F}^2. \label{eq:lemma1b-frob}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Set $Z := N^{1/2} P^{1/2}$, so that $Z^* Z = P^{1/2} N P^{1/2} = X^2$ and hence
+$|Z| = X$ by uniqueness of positive semidefinite square roots. Let $X^+$ denote the
+Moore--Penrose pseudoinverse of $X$ and define $W := X^+ Z^*$. Then $W$ is a partial
+isometry satisfying $W Z = X$, $W^* X = Z = N^{1/2} P^{1/2}$, and $W W^* \le I$.
+Let $a := \ReTr(PN)$, $b := \|N\|_{\F}^2$, and $c := \ReTr(PX)$. Note that
+$a = \ReTr(P^{1/2} N P^{1/2}) = \ReTr(X^2) = \|X\|_{\F}^2 \ge 0$, $b \ge 0$, and
+$c = \ReTr((X^{1/2} P^{1/2})^*(X^{1/2} P^{1/2})) = \|X^{1/2} P^{1/2}\|_{\F}^2 \ge 0$.
+
+Using $Z = W^* X$ and trace cyclicity, we factor $a$ as a Frobenius inner product:
+\[
+  \Tr(PN) = \Tr(Z^* Z) = \Tr((W^* X)^* N^{1/2} P^{1/2})
+  = \Tr(P^{1/2} X^{1/2} X^{1/2} W N^{1/2})
+  = \langle X^{1/2} P^{1/2},\, X^{1/2} W N^{1/2} \rangle_{\F}.
+\]
+Applying Cauchy--Schwarz in the Frobenius inner product gives
+\begin{equation}\label{eq:lemma1b-cs1}
+  a^2 \le \|X^{1/2} P^{1/2}\|_{\F}^2 \, \|X^{1/2} W N^{1/2}\|_{\F}^2
+      = c \, \|X^{1/2} W N^{1/2}\|_{\F}^2.
+\end{equation}
+For the second factor, trace cyclicity and another Frobenius Cauchy--Schwarz step yield
+\[
+  \|X^{1/2} W N^{1/2}\|_{\F}^2
+  = \Tr(N^{1/2} W^* X W N^{1/2})
+  = \langle N,\, W^* X W \rangle_{\F}
+  \le \|N\|_{\F} \, \|W^* X W\|_{\F}.
+\]
+Since $X \ge 0$ and $W W^* \le I$, the spectral contraction bound
+$\|W^* X W\|_{\F}^2 = \Tr(X W W^* X W W^*) \le \Tr(X^2) = \|X\|_{\F}^2 = a$ holds
+(verified directly in Lean via \leanid{MI09.Upper.frobSqC_conj_contraction_le}). Hence
+$\|X^{1/2} W N^{1/2}\|_{\F}^2 \le \sqrt{ba}$, and~\eqref{eq:lemma1b-cs1} gives
+$a^2 \le c \sqrt{ba}$. Squaring yields $a^4 \le b c^2 a$; whether $a = 0$ or $a > 0$, we
+obtain $a^3 \le b c^2$, which is~\eqref{eq:lemma1b-cubic}.
+
+For~\eqref{eq:lemma1b-frob}, the exact algebraic identity
+\[
+  (b + 2c)^3 - 27 b c^2 = (b - c)^2 (b + 8c) \ge 0
+\]
+combines with~\eqref{eq:lemma1b-cubic} to give $(3a)^3 = 27 a^3 \le 27 b c^2 \le (b+2c)^3$,
+hence $3a \le b + 2c$. Expanding the squared Frobenius distances using $\Tr(X^2) = a$,
+\[
+  \|X - P\|_{\F}^2 = a + \|P\|_{\F}^2 - 2c
+  \le b + \|P\|_{\F}^2 - 2a = \|N - P\|_{\F}^2,
+\]
+completing the proof.
+\end{proof}
+
+\section{Noncommutative Word Expansions and Universal Non-Frobenius Upper Bounds}
+\label{sec:upper}
+
+\subsection{Cyclic trace word expansions and unconditional matrix inequalities}
+For $p \in \{3, 4, 5\}$, we sharpen the denominator lower bound on
+$(2\|D\|_p)^p = \Tr((P+Q)^p)$ by expanding $(A+B)^p$ into cyclic noncommutative trace
+words. The following identities hold for all $A, B \in \M{n}$ and are formalized
+unconditionally in Lean~4.
+
+\begin{lemma}[Cyclic trace expansions; \leanid{MI09.Upper.trace_add_pow_three},
+\leanid{MI09.Upper.trace_add_pow_four}, \leanid{MI09.Upper.trace_add_pow_five}]\label{lem:word-expansions}
+For arbitrary matrices $A, B \in \M{n}$,
+\begin{align}
+  \Tr\bigl((A+B)^3\bigr)
+    &= \Tr(A^3) + \Tr(B^3) + 3\Tr(A^2 B + A B^2), \label{eq:exp3}\\
+  \Tr\bigl((A+B)^4\bigr)
+    &= \Tr(A^4) + \Tr(B^4) + 4\Tr(A^3 B + A B^3) + 4\Tr(A^2 B^2) + 2\Tr(ABAB), \label{eq:exp4}\\
+  \Tr\bigl((A+B)^5\bigr)
+    &= \Tr(A^5) + \Tr(B^5) + 5\Tr(A^4 B + A B^4) \nonumber\\
+    &\qquad + 5\Tr(A^3 B^2 + A^2 B^3) + 5\Tr(A^2 B A B + A B^2 A B). \label{eq:exp5}
+\end{align}
+\end{lemma}
+
+\begin{lemma}[Eigenbasis AM--GM and quadratic word Cauchy--Schwarz;
+\leanid{MI09.Upper.re_trace_psdPow_amgm}, \leanid{MI09.Upper.re_trace_abab_le_a2b2}]\label{lem:eigen-amgm}
+Let $A, B \in \Mp{n}$ be arbitrary complex positive semidefinite matrices, and set
+$X := A^{1/2} B A^{1/2} \in \Mp{n}$.
+\begin{enumerate}[leftmargin=1.8em,label=(\roman*)]
+  \item For all real $r, s > 0$,
+  \begin{equation}\label{eq:eigen-amgm}
+    2 \ReTr\bigl(A^{(r+s)/2} B^{(r+s)/2}\bigr)
+    \le \ReTr\bigl(A^r B^s + A^s B^r\bigr).
+  \end{equation}
+  \item For the alternating word $ABAB$,
+  \begin{equation}\label{eq:abab-a2b2}
+    \ReTr(X^2) = \ReTr(ABAB) \le \ReTr(A^2 B^2).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), diagonalize $A = U \diag(\alpha_i) U^*$ and $B = V \diag(\beta_j) V^*$ with
+unitaries $U, V$ and $\alpha_i, \beta_j \ge 0$, and let $w_{ij} := |(U^* V)_{ij}|^2 \ge 0$.
+Then $\ReTr(A^u B^v) = \sum_{i,j} w_{ij} \alpha_i^u \beta_j^v$, and~\eqref{eq:eigen-amgm}
+reduces termwise to $(\alpha_i^{r/2} \beta_j^{s/2} - \alpha_i^{s/2} \beta_j^{r/2})^2 \ge 0$.
+For~(ii), cyclicity gives $\Tr(X^2) = \Tr(A^{1/2} B A B A^{1/2}) = \Tr(ABAB)$, while
+$0 \le \|AB - BA\|_{\F}^2 = 2\ReTr(A^2 B^2) - 2\ReTr(ABAB)$.
+\end{proof}
+
+At $p = 4$, Lemma~\ref{lem:word-expansions} and Lemma~\ref{lem:eigen-amgm} combine
+\emph{without invoking Araki--Lieb--Thirring at all}, yielding a completely elementary
+superadditivity inequality. At $p = 5$, the separated non-adjacent words $A^2 BAB + A B^2 AB$
+cannot be handled by eigenvalue pairing alone, and an inversion-based factorization would
+fail for singular matrices; we resolve this unconditionally for arbitrary rank-deficient
+$A, B \in \Mp{n}$ via a polar partial-isometry Frobenius square.
+
+\begin{theorem}[Unconditional $p = 4$ word inequality and singular-valid $p = 5$
+separated-word factorization]\label{thm:word-p4-p5}
+Let $A, B \in \Mp{n}$ be arbitrary complex positive semidefinite matrices (possibly
+singular) and set $X := A^{1/2} B A^{1/2} \in \Mp{n}$.
+\begin{enumerate}[leftmargin=1.8em,label=(\roman*)]
+  \item \textup{(\leanid{MI09.Upper.word_ineq_p4_unconditional}, unconditional)}
+  \begin{equation}\label{eq:word-p4}
+    \ReTr(A^4) + \ReTr(B^4) + 14\ReTr(X^2) \le \ReTr\bigl((A+B)^4\bigr).
+  \end{equation}
+  \item \textup{(\leanid{MI09.Upper.p5_separated_word_factorization}, unconditional, singular-valid)}
+  \begin{equation}\label{eq:p5-sep}
+    2\ReTr\bigl(X^{5/2}\bigr) \le \ReTr(A^2 B A B + A B^2 A B).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), apply Lemma~\ref{lem:eigen-amgm}(i) with $(r, s) = (3, 1)$ to obtain
+$2\ReTr(A^2 B^2) \le \ReTr(A^3 B + A B^3)$, and apply~\eqref{eq:abab-a2b2} to obtain
+$\ReTr(X^2) = \ReTr(ABAB) \le \ReTr(A^2 B^2)$. Substituting into~\eqref{eq:exp4} yields
+\[
+  \ReTr((A+B)^4)
+  \ge \ReTr(A^4) + \ReTr(B^4) + (8 + 4 + 2)\ReTr(X^2)
+  = \ReTr(A^4) + \ReTr(B^4) + 14\ReTr(X^2).
+\]
+
+For~(ii), set $Z := A^{1/2} B^{1/2}$, so that $Z Z^* = X$ and
+$Y := Z^* Z = B^{1/2} A B^{1/2} \in \Mp{n}$. Let $W$ be the polar partial isometry of $Z$
+(satisfying $W Z = Y^{1/2}$ and $W^* Y^{1/2} = Z$), and set $U_0 := W^*$. Then
+$U_0 Y^{1/2} = Z$, $U_0^* Z = Y^{1/2}$, $U_0^* U_0 Y^{1/2} = Y^{1/2}$,
+$U_0^* U_0 Y = Y$, and $U_0 Y U_0^* = Z Z^* = X$. Moreover, $U_0 Y^{1/2} U_0^* \ge 0$
+satisfies
+\[
+  (U_0 Y^{1/2} U_0^*)^2 = U_0 Y^{1/2} (U_0^* U_0 Y^{1/2}) U_0^* = U_0 Y U_0^* = X,
+\]
+so by uniqueness of positive semidefinite square roots, $X^{1/2} = U_0 Y^{1/2} U_0^*$.
+Now define $M_1 := X A^{1/2}$ and $M_2 := B^{1/2} Y U_0^*$. Direct cyclic trace
+evaluations give:
+\begin{align*}
+  \|M_1^*\|_{\F}^2 &= \Tr(X A X) = \Tr(A^{1/2} B A^2 B A^{1/2}) = \Tr(A^2 B A B),\\
+  \|M_2\|_{\F}^2 &= \Tr(U_0 Y B Y U_0^*) = \Tr(Y B U_0^* U_0 Y) = \Tr(Y B Y)
+                   = \Tr(B^{1/2} A B^2 A B^{1/2}) = \Tr(A B^2 A B),\\
+  \langle M_1^*, M_2 \rangle_{\F}
+    &= \ReTr(X A^{1/2} B^{1/2} Y U_0^*)
+     = \ReTr(X U_0 Y^{1/2} (U_0^* U_0 Y) U_0^*)
+     = \ReTr(X X^{1/2} X) = \ReTr(X^{5/2}).
+\end{align*}
+Therefore
+$0 \le \|M_1^* - M_2\|_{\F}^2 = \ReTr(A^2 B A B) + \ReTr(A B^2 A B) - 2\ReTr(X^{5/2})$,
+proving~\eqref{eq:p5-sep} without any invertibility assumption on $A$ or $B$.
+\end{proof}
+
+\begin{corollary}[$p = 3$ and $p = 5$ word inequalities; \leanid{MI09.Upper.word_ineq_p3},
+\leanid{MI09.Upper.word_ineq_p5}]\label{cor:word-p3-p5}
+Let $A, B \in \Mp{n}$ and $X = A^{1/2} B A^{1/2}$. By the Araki--Lieb--Thirring
+inequality~\cite{LiebThirring1976,Araki1990}
+$\ReTr(X^q) \le \ReTr(A^q B^q)$ for $q \ge 1$ (\leanid{MI09.Upper.ArakiLiebThirring}):
+\begin{align}
+  \ReTr(A^3) + \ReTr(B^3) + 6\ReTr(X^{3/2}) &\le \ReTr\bigl((A+B)^3\bigr), \label{eq:word-p3}\\
+  \ReTr(A^5) + \ReTr(B^5) + 30\ReTr(X^{5/2}) &\le \ReTr\bigl((A+B)^5\bigr). \label{eq:word-p5}
+\end{align}
+\end{corollary}
+
+\begin{proof}
+For $p = 3$, Lemma~\ref{lem:eigen-amgm}(i) with $(r,s) = (2,1)$ and ALT at $q = 3/2$ give
+$\ReTr(A^2 B + AB^2) \ge 2\ReTr(A^{3/2} B^{3/2}) \ge 2\ReTr(X^{3/2})$; substituting into~\eqref{eq:exp3}
+yields~\eqref{eq:word-p3}. For $p = 5$, applying Lemma~\ref{lem:eigen-amgm}(i) with
+$(r,s) = (4,1)$ and $(3,2)$, ALT at $q = 5/2$, and Theorem~\ref{thm:word-p4-p5}(ii) in~\eqref{eq:exp5}
+gives coefficient $5(2 + 2 + 2) = 30$, proving~\eqref{eq:word-p5}.
+\end{proof}
+
+\subsection{Operator-norm bridge discharging the Lean \texttt{Prop} interfaces}
+\label{subsec:operator-bridge}
+We now prove that for every $A_1, \dots, A_m \in \M{n}$ and every $p \in (1, \infty)$,
+the matrices $S(T), D, P, Q$ and cross-norm $C = \|P^{1/2} Q^{1/2}\|_p$ from
+Lemma~\ref{lem:block-psd} satisfy every field of the named Lean~4 structures
+\leanid{MI09.Upper.Theorem2Lt2Inputs}, \leanid{MI09.Upper.Theorem2Gt2Inputs}, and
+\leanid{MI09.Upper.Theorem2IntInputs}.
+
+\begin{proposition}[Cross-modulus bound and block inequalities]\label{prop:operator-bridge}
+With $T, P, Q, D, G, C$ as in~\eqref{eq:PQTD-def}--\eqref{eq:GC-def}, set
+$Y := |T^*|^{1/2} |T|^{1/2}$. Then:
+\begin{enumerate}[leftmargin=1.8em,label=(\roman*)]
+  \item For every $p \in (1, \infty)$, $\|Y\|_p \le \|T^2\|_{p/2}^{1/2} \le \sqrt{GC}$.
+  \item For every $p \in (1, 2]$, $(S(T), D, P, Q, C)$ satisfies
+  \leanid{MI09.Upper.Theorem2Lt2Inputs}:
+  \begin{equation}\label{eq:bridge-lt2}
+    (2\|S(T)\|_p)^p \le 2\bigl(G^p + G^{p/2} C^{p/2}\bigr),
+    \qquad
+    (G + C)^p + (G - C)^p \le (2\|D\|_p)^p.
+  \end{equation}
+  \item For every $p \in [2, \infty)$, $(S(T), D, P, Q, C)$ satisfies
+  \leanid{MI09.Upper.Theorem2Gt2Inputs}:
+  \begin{align}
+    (2\|S(T)\|_p)^p &\le \bigl(G + \sqrt{GC}\bigr)^p + \bigl(G - \sqrt{GC}\bigr)^p, \label{eq:bridge-gt2-num}\\
+    2 G^p + 2 C^p &\le (2\|D\|_p)^p, \qquad 2C \le 2\|D\|_p. \label{eq:bridge-gt2-den}
+  \end{align}
+  \item For $p \in \{3, 4, 5\}$, $(S(T), D, P, Q, C)$ satisfies
+  \leanid{MI09.Upper.Theorem2IntInputs}: inequality~\eqref{eq:bridge-gt2-num} holds together
+  with
+  \begin{equation}\label{eq:bridge-int-den}
+    2 G^p + (2^p - 2) C^p \le (2\|D\|_p)^p.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{(i)} By the Araki--Lieb--Thirring inequality~\cite[Theorem~1]{Araki1990},
+$\Tr((B^{1/2} A B^{1/2})^{rq}) \le \Tr((B^{r/2} A^r B^{r/2})^q)$ for $r \ge 1$ and $q > 0$,
+applied with $B = |T|$, $A = |T^*|$, $r = 2$, and $q = p/4$, we obtain
+\[
+  \|Y\|_p^p
+  = \Tr\bigl((|T|^{1/2} |T^*| |T|^{1/2})^{p/2}\bigr)
+  \le \Tr\bigl((|T| |T^*|^2 |T|)^{p/4}\bigr)
+  = \Tr\bigl((|T| T T^* |T|)^{p/4}\bigr).
+\]
+Because $(|T| T)(T^* |T|)$ and $(T^* |T|)(|T| T) = T^* |T|^2 T = T^* T^* T T = (T^2)^* T^2$
+share the same non-zero eigenvalues, we have
+$\Tr((|T| T T^* |T|)^{p/4}) = \Tr(((T^2)^* T^2)^{p/4}) = \|T^2\|_{p/2}^{p/2}$, whence
+$\|Y\|_p \le \|T^2\|_{p/2}^{1/2}$. Using $T = P^{1/2} K Q^{1/2}$ from
+Lemma~\ref{lem:block-psd}(i), we write
+$T^2 = (P^{1/2} K)(Q^{1/2} P^{1/2})(K Q^{1/2})$. By Horn's singular-value majorization
+and scalar H\"{o}lder's inequality with $\frac{1}{2p} + \frac{1}{p} + \frac{1}{2p} = \frac{2}{p}$
+(valid for all $p > 0$; see~\cite[Corollary~IV.2.6]{Bhatia1997}),
+\[
+  \|T^2\|_{p/2}
+  \le \|P^{1/2} K\|_{2p} \, \|Q^{1/2} P^{1/2}\|_p \, \|K Q^{1/2}\|_{2p}
+  \le \|P^{1/2}\|_{2p} \, C \, \|Q^{1/2}\|_{2p} = G C.
+\]
+Taking square roots proves~(i).
+
+\textbf{(ii)--(iii)} Introduce the two $2n \times 2n$ positive semidefinite Gram block
+matrices
+\begin{align*}
+  H_S &:= \begin{pmatrix} |T^*|^{1/2} \\ |T|^{1/2} \end{pmatrix}
+          \begin{pmatrix} |T^*|^{1/2} & |T|^{1/2} \end{pmatrix}
+        = \begin{pmatrix} |T^*| & Y \\ Y^* & |T| \end{pmatrix}, \\
+  B_{PQ} &:= \begin{pmatrix} P^{1/2} \\ Q^{1/2} \end{pmatrix}
+             \begin{pmatrix} P^{1/2} & Q^{1/2} \end{pmatrix}
+           = \begin{pmatrix} P & P^{1/2} Q^{1/2} \\ Q^{1/2} P^{1/2} & Q \end{pmatrix}.
+\end{align*}
+The non-zero eigenvalues of $H_S$ coincide with those of $|T^*| + |T| = 2 S(T)$, so
+$\|H_S\|_p = 2\|S(T)\|_p$; likewise, the non-zero eigenvalues of $B_{PQ}$ coincide with
+those of $P + Q = 2D$, so $\|B_{PQ}\|_p = 2\|D\|_p$.
+
+For any $2 \times 2$ block PSD matrix $H = H_{\mathrm{diag}} + H_{\mathrm{off}}$,
+conjugation by $\diag(I, -I)$ shows $\|H_{\mathrm{diag}} - H_{\mathrm{off}}\|_p = \|H\|_p$.
+The Clarkson--McCarthy inequalities~\cite{Clarkson1936,McCarthy1967}
+(Theorem~2.6 of~\cite{McCarthy1967}) state that
+$\|X + Z\|_p^p + \|X - Z\|_p^p \le 2(\|X\|_p^p + \|Z\|_p^p)$ for $1 \le p \le 2$, with
+the reverse inequality for $p \ge 2$.
+\begin{itemize}[leftmargin=1.8em]
+  \item Applying Clarkson--McCarthy to $H_S$ for $p \in (1, 2]$ gives
+  $2(2\|S(T)\|_p)^p \le 2(2\|T\|_p^p + 2\|Y\|_p^p) \le 4(G^p + G^{p/2} C^{p/2})$ by
+  Lemma~\ref{lem:block-psd}(ii) and part~(i), establishing the first inequality
+  in~\eqref{eq:bridge-lt2}.
+  \item Applying King's $2\times 2$ block inequality~\cite[Theorem~1]{King2003} to
+  $B_{PQ}$ for $p \in (1, 2]$ gives
+  $(2\|D\|_p)^p = \|B_{PQ}\|_p^p \ge \lambda_+^p + \lambda_-^p$, where $\lambda_+ \ge \lambda_- \ge 0$
+  are the eigenvalues of $\begin{psmallmatrix} \|P\|_p & C \\ C & \|Q\|_p \end{psmallmatrix}$.
+  Observe that $\lambda_+ + \lambda_- = \|P\|_p + \|Q\|_p \ge 2G = (G+C)+(G-C)$ and
+  $\lambda_+ \lambda_- = G^2 - C^2 = (G+C)(G-C) \ge 0$. Because $t \mapsto t + (G^2-C^2)/t$
+  is increasing on $[\sqrt{G^2-C^2}, \infty)$, we obtain $\lambda_+ \ge G + C$; hence
+  $(\lambda_+, \lambda_-)$ weakly majorizes $(G+C, G-C)$, and convexity of $t \mapsto t^p$
+  yields $\lambda_+^p + \lambda_-^p \ge (G+C)^p + (G-C)^p$, proving the second inequality
+  in~\eqref{eq:bridge-lt2}.
+  \item For $p \ge 2$, King~\cite[Theorem~1]{King2003} applied to $H_S$ yields
+  $(2\|S(T)\|_p)^p \le (\|T\|_p + \|Y\|_p)^p + (\|T\|_p - \|Y\|_p)^p$. Since
+  $(x, y) \mapsto (x+y)^p + (x-y)^p$ is increasing in both variables on $\{0 \le y \le x\}$,
+  and $\|Y\|_p \le \min(\|T\|_p, \sqrt{GC})$ while $\|T\|_p \le G$ and $\sqrt{GC} \le G$,
+  monotonicity gives~\eqref{eq:bridge-gt2-num}.
+  \item For $p \ge 2$, applying Clarkson--McCarthy to $B_{PQ}$ yields
+  $2(2\|D\|_p)^p \ge 2(\|P\|_p^p + \|Q\|_p^p + 2C^p) \ge 2(2G^p + 2C^p)$ via scalar AM--GM,
+  giving the first bound in~\eqref{eq:bridge-gt2-den}. The second bound
+  $C = \|P^{1/2} Q^{1/2}\|_p \le \tfrac{1}{2}\|P + Q\|_p = \|D\|_p$ is the Bhatia--Kittaneh
+  matrix AM--GM inequality~\cite[Theorem~1]{BhatiaKittaneh1990} (see also~\cite{BhatiaKittaneh2000}).
+\end{itemize}
+
+\textbf{(iv)} For $p \in \{3, 4, 5\}$, combining Theorem~\ref{thm:word-p4-p5}(i) ($p = 4$)
+and Corollary~\ref{cor:word-p3-p5} ($p = 3, 5$) with scalar AM--GM
+$\|P\|_p^p + \|Q\|_p^p \ge 2 G^p$ yields
+$(2\|D\|_p)^p = \Tr((P+Q)^p) \ge \|P\|_p^p + \|Q\|_p^p + (2^p - 2) C^p \ge 2 G^p + (2^p - 2) C^p$,
+proving~\eqref{eq:bridge-int-den}.
+\end{proof}
+
+\subsection{Scalar optimization certificates and Theorem~2}
+\label{subsec:thm2-scalar}
+When $G > 0$, normalizing by $u := C / G \in [0, 1]$ converts the matrix bounds of
+Proposition~\ref{prop:operator-bridge} into three explicit one-variable optimization
+problems on $u \in [0, 1]$:
+\begin{align}
+  U_p^{<2} &:= \sup_{u \in [0, 1]}
+    \left(\frac{2(1 + u^{p/2})}{(1+u)^p + (1-u)^p}\right)^{1/p}
+    && (1 < p < 2), \label{eq:U-lt2}\\
+  U_p^{>2} &:= \sup_{u \in [0, 1]}
+    \frac{\bigl((1 + \sqrt{u})^p + (1 - \sqrt{u})^p\bigr)^{1/p}}{\max\bigl((2 + 2u^p)^{1/p},\, 2u\bigr)}
+    && (p > 2), \label{eq:U-gt2}\\
+  U_p^{\mathrm{int}} &:= \sup_{u \ge 0}
+    \left(\frac{(1 + \sqrt{u})^p + (1 - \sqrt{u})^p}{2 + (2^p - 2)u^p}\right)^{1/p}
+    && (p \in \{3, 4, 5\}). \label{eq:U-int}
+\end{align}
+
+\begin{lemma}[Exact integer-exponent certificates]\label{lem:scalar-p345}
+The integer-exponent suprema~\eqref{eq:U-int} satisfy the following unconditional bounds:
+\begin{enumerate}[leftmargin=1.8em,label=(\roman*)]
+  \item \textbf{Exact cubic characterization ($p = 3$;
+  \leanid{MI09.Upper.thm2_scalar_p3_closed_form}, \leanid{MI09.Upper.thm2_scalar_p3}):} For any $M > 1$,
+  $\sup_{u \ge 0} \frac{1 + 3u}{1 + 3u^3} \le M$ if and only if $3 M (M - 1)^2 \ge 4$.
+  The unique root $M_3 > 1$ of $3 M (M - 1)^2 = 4$ gives
+  $U_3^{\mathrm{int}} = M_3^{1/3} = 1.22741259\ldots < 1.227413 < \sqrt{2}$.
+  \item \textbf{Two-square SOS certificate ($p = 4$; \leanid{MI09.Upper.thm2_scalar_p4}):} Setting $M := (1.320219)^4$ and
+  $a := 1867/10000$, the identity
+  \[
+    M(1 + 7u^4) - (1 + 6u + u^2)
+    = 7M(u^2 - a)^2 + (14Ma - 1)\!\left(u - \frac{3}{14Ma - 1}\right)^2 + R_4
+  \]
+  with $14Ma - 1 > 0$ and $R_4 := M - 1 - 7Ma^2 - 9/(14Ma-1) > 0$ certifies
+  $U_4^{\mathrm{int}} = 1.32021853\ldots < 1.320219 < \sqrt{2}$ for all $u \ge 0$.
+  \item \textbf{Positive tangent factorization ($p = 5$; \leanid{MI09.Upper.thm2_scalar_p5}):} Setting $M := (1.385484)^5$
+  and $r := 440407/1000000$, the nonnegativity of
+  $u^5 - 5r^4 u + 4r^5 = (u-r)^2(u^3 + 2ru^2 + 3r^2 u + 4r^3)$ and
+  $2u^5 - 5r^3 u^2 + 3r^5 = (u-r)^2(2u^3 + 4ru^2 + 6r^2 u + 3r^3)$
+  together with $2/r^3 + 2/r^4 \le 15M$ and $3r^2 + 8r \le M - 1$ certifies
+  $U_5^{\mathrm{int}} = 1.38548359\ldots < 1.385484 < \sqrt{2}$ for all $u \ge 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), $((1+\sqrt{u})^3 + (1-\sqrt{u})^3)/(2 + 6u^3) = (1 + 3u)/(1 + 3u^3) \le M$ is
+equivalent to $3 M u^3 + 2 \cdot \tfrac{M-1}{2} \ge 3u$. By three-term AM--GM,
+$3 M u^3 + 2\cdot\tfrac{M-1}{2} \ge 3 (3 M)^{1/3} ((M-1)/2)^{2/3} u$, with equality at
+$u = ((M-1)/(6M))^{1/3}$, so the inequality holds for all $u \ge 0$ iff
+$3M((M-1)/2)^2 \ge 1$, i.e., $3M(M-1)^2 \ge 4$.
+Parts~(ii) and~(iii) are immediate from expanding the stated polynomial identities and
+verifying the exact rational inequalities (checked by \texttt{ring} and \texttt{norm\_num}
+in Lean~4).
+\end{proof}
+
+\begin{theorem}[Universal non-Frobenius upper bounds, Theorem~2]\label{thm:upper-master}
+For every dimension $n \ge 1$ and every finite tuple $A_1, \dots, A_m \in \M{n}$ with
+$D = \sum_{k=1}^m S(A_k) \neq 0$:
+\begin{enumerate}[leftmargin=1.8em,label=(\roman*)]
+  \item \textup{(Lean~4: \leanid{MI09.Upper.thm2_scalar_lt2_beats_zhang},
+  \leanid{MI09.Upper.mi09_thm2_lt2_strict_beats_zhang})}
+  For all $p \in [1.54073, 2)$,
+  \[
+    \|S(T)\|_p \le U_p^{<2}\,\|D\|_p < 2^{1 - 1/p}\|D\|_p = B_{\mathrm{BZ}}(p)\|D\|_p.
+  \]
+  Furthermore, $U_p^{<2}$ crosses $2^{1-1/p}$ at a unique threshold
+  $p_{\mathrm{lo}} = 1.54072724\ldots \in (1.54072, 1.54073)$
+  \textup{(\leanid{MI09.Upper.thm2_scalar_lt2_crossover_lower})}.
+  \item \textup{(Lean~4: \leanid{MI09.Upper.thm2_scalar_gt2_beats_zhang},
+  \leanid{MI09.Upper.mi09_thm2_gt2_strict_beats_zhang})}
+  For all $p \in (2, 3.6276]$,
+  \[
+    \|S(T)\|_p \le U_p^{>2}\,\|D\|_p < \sqrt{2}\,\|D\|_p = B_{\mathrm{BZ}}(p)\|D\|_p.
+  \]
+  Furthermore, $U_p^{>2}$ crosses $\sqrt{2}$ inside
+  $p_{\mathrm{hi}} = 3.62763276\ldots \in (3.6276, 3.6277)$
+  \textup{(\leanid{MI09.Upper.thm2_scalar_gt2_crossover_upper})}.
+  \item \textup{(Lean~4: \leanid{MI09.Upper.mi09_thm2_p3}, \leanid{MI09.Upper.mi09_thm2_p4},
+  \leanid{MI09.Upper.mi09_thm2_p5})}
+  At integer exponents $p \in \{3, 4, 5\}$,
+  \[
+    c_3^{\sym} \le 1.227413 < \sqrt{2}, \qquad
+    c_4^{\sym} \le 1.320219 < \sqrt{2}, \qquad
+    c_5^{\sym} \le 1.385484 < \sqrt{2}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In every case we split explicitly on $G = 0$ versus $G > 0$. If $G = 0$, then
+Lemma~\ref{lem:block-psd}(ii) gives $S(T) = 0$, so $\|S(T)\|_p = 0 < B_{\mathrm{BZ}}(p)\|D\|_p$
+whenever $\|D\|_p > 0$ (and $\le$ trivially when $D = 0$). If $G > 0$, set
+$u := C/G \in [0, 1]$ and substitute into Proposition~\ref{prop:operator-bridge}(ii)--(iv).
+
+For~(i), the normalized ratio $R(p, u) := 2(1 + u^{p/2}) / [2^{p-1}((1+u)^p + (1-u)^p)]$
+is antitone in $p \ge 1$ for every fixed $u \in [0, 1]$
+(\leanid{MI09.Upper.thm2_lt2_ratio_anti}), reducing the entire continuous range
+$p \in [1.54073, 2)$ to verifying $R(1.54073, u) < 1$ on $u \in [0, 1]$ via a single-tangent
+convexity certificate at $u_0 = 4121/6250$ with certified rational exponential brackets,
+while $R(1.54072, 4121/6250) > 1$ proves $p_{\mathrm{lo}} > 1.54072$.
+
+For~(ii), the upper bound splits into two branches at the kink $u_{\mathrm{kink}}(p) = (2/(2^p-2))^{1/p}$:
+on the left branch $u \le u_{\mathrm{split}}(p)$ the ratio
+$[((1+\sqrt{u})^p + (1-\sqrt{u})^p)/(2+2u^p)]^{1/p}$ is monotone increasing in $p$,
+whereas on the right branch $u \ge u_{\mathrm{split}}(p)$ the ratio
+$((1+\sqrt{u})^p + (1-\sqrt{u})^p)^{1/p}/(2u)$ is antitone in $p$ and $u$. Partitioning
+$[2, 3.6276]$ into four subintervals $[2, 3]$, $(3, 3.5]$, $(3.5, 3.6]$, and $(3.6, 3.6276]$
+and certifying each endpoint gives $U_p^{>2} < \sqrt{2}$ uniformly on $[2, 3.6276]$, while
+evaluating at $p = 3.6277$, $u = (15943/20000)^2$ proves $U_{3.6277}^{>2} > \sqrt{2}$.
+
+Part~(iii) follows immediately by combining Proposition~\ref{prop:operator-bridge}(iv)
+with Lemma~\ref{lem:scalar-p345}.
+\end{proof}
+
+Table~\ref{tab:thm2} records outward-rounded numerical bounds across the entire
+non-Frobenius regime covered by Theorem~\ref{thm:upper-master}, together with the
+attaining parameter $u^*$ and the improvement $B_{\mathrm{BZ}}(p) - U_p$.
+
+\begin{table}[ht]
+\centering
+\caption{Universal non-Frobenius upper bounds $U_p$ from Theorem~\ref{thm:upper-master}
+versus the baseline $B_{\mathrm{BZ}}(p) = \min(2^{1-1/p}, \sqrt{2})$
+($\sqrt{2} = 1.41421356\ldots$). Upper bounds $U_p$ are rounded outward (upward) at the
+sixth decimal place; every margin entry is conservatively floored (for integer rows,
+relative to the proved rational constant $U_p$ shown in column~4); all values match the
+$50$-digit verification script \texttt{anc/verify\_mi09\_p\_ne\_2.py}.}
+\label{tab:thm2}
+\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+$p$ & Regime / Theorem & $u^*$ & Bound $U_p$ & $B_{\mathrm{BZ}}(p)$ & Margin $B_{\mathrm{BZ}} - U_p$ \\
+\midrule
+$1.54073$ & Continuous ($p < 2$) & $0.659363$ & $1.275404$ & $1.275406$ & $2.65 \times 10^{-6}$ \\
+$1.55$    & Continuous ($p < 2$) & $0.653110$ & $1.270009$ & $1.278843$ & $0.008834$ \\
+$1.60$    & Continuous ($p < 2$) & $0.620685$ & $1.242680$ & $1.296840$ & $0.054160$ \\
+$1.75$    & Continuous ($p < 2$) & $0.534316$ & $1.175577$ & $1.345900$ & $0.170324$ \\
+$1.90$    & Continuous ($p < 2$) & $0.459639$ & $1.125262$ & $1.388651$ & $0.263389$ \\
+\midrule
+$2.25$    & Continuous ($p > 2$) & $0.515904$ & $1.162283$ & $1.414214$ & $0.251930$ \\
+$2.50$    & Continuous ($p > 2$) & $0.580148$ & $1.221895$ & $1.414214$ & $0.192318$ \\
+$3.00$    & Continuous ($p > 2$) & $0.657298$ & $1.322793$ & $1.414214$ & $0.091420$ \\
+$3.50$    & Continuous ($p > 2$) & $0.644342$ & $1.399050$ & $1.414214$ & $0.015164$ \\
+$3.62$    & Continuous ($p > 2$) & $0.635955$ & $1.413348$ & $1.414214$ & $0.000865$ \\
+$3.6276$  & Continuous ($p > 2$) & $0.635456$ & $1.414210$ & $1.414214$ & $3.70 \times 10^{-6}$ \\
+\midrule
+$3$       & Word expansion ($p=3$) & $0.424574$ & $1.227413$ & $1.414214$ & $0.186800$ \\
+$4$       & Word expansion ($p=4$, uncond.) & $0.432133$ & $1.320219$ & $1.414214$ & $0.093994$ \\
+$5$       & Word expansion ($p=5$) & $0.440407$ & $1.385484$ & $1.414214$ & $0.028729$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Fixed-Dimension All-\texorpdfstring{$p$}{p} Lower Bounds and Strict Parity Monotonicity}
+\label{sec:thm3c}
+
+Every theorem in Sections~\ref{sec:thm3c} and~\ref{sec:thm3e} is formalized \emph{100\%
+unconditionally} without external hypotheses in Module~2
+({\small\texttt{LowerBoundsAllPAndPitchfork.lean}}), directly evaluating
+\leanid{MI09.Lower.symModulus} and \leanid{MI09.Lower.schattenP} on explicit matrices via
+uniqueness of PSD square roots (\leanid{MI09.Lower.psd_sq_eq_imp_eq}) and the
+characteristic-polynomial diagonal Schatten-$p$ identity
+(\leanid{MI09.Lower.schattenPPow_diagonal}).
+
+\subsection{Orthogonal balanced pairs and the explicit-\texorpdfstring{$\delta$}{delta} tail-padding lemma}
+We first record the exact symmetric modulus formula for a matrix built from two orthogonal
+balanced real rank-one components, and an elementary finite-$\delta$ perturbation lemma
+avoiding all asymptotic limits.
+
+\begin{lemma}[Orthogonal balanced rank-one pairs; \leanid{MI09.Lower.symModulus_orth_pair}]\label{lem:orth-pair}
+Let $u_1, v_1, u_2, v_2 \in \R^n$ satisfy $\langle u_1, u_2 \rangle = 0$,
+$\langle v_1, v_2 \rangle = 0$, $\|u_1\|_2^2 = \|v_1\|_2^2$, and
+$\|u_2\|_2^2 = \|v_2\|_2^2$. Then for $A := u_1 v_1^{\mathsf{T}} + u_2 v_2^{\mathsf{T}} \in \M{n}$,
+\[
+  |A| = v_1 v_1^{\mathsf{T}} + v_2 v_2^{\mathsf{T}}, \qquad
+  |A^*| = u_1 u_1^{\mathsf{T}} + u_2 u_2^{\mathsf{T}}, \qquad
+  S(A) = \frac{1}{2}\bigl(v_1 v_1^{\mathsf{T}} + v_2 v_2^{\mathsf{T}}
+       + u_1 u_1^{\mathsf{T}} + u_2 u_2^{\mathsf{T}}\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Setting $R := v_1 v_1^{\mathsf{T}} + v_2 v_2^{\mathsf{T}} \in \Mp{n}$, orthogonality and
+norm balance yield $R^2 = \|v_1\|_2^2 v_1 v_1^{\mathsf{T}} + \|v_2\|_2^2 v_2 v_2^{\mathsf{T}}
+= \|u_1\|_2^2 v_1 v_1^{\mathsf{T}} + \|u_2\|_2^2 v_2 v_2^{\mathsf{T}} = A^* A$, so $|A| = R$
+by uniqueness of PSD square roots; the identity for $|A^*|$ is symmetric.
+\end{proof}
+
+\begin{lemma}[Explicit-$\delta$ tail-padding increment; \leanid{MI09.Lower.tail_pad_strict_gt}]\label{lem:tail-pad}
+For any real numbers $p > 1$, $M > 0$, $v_0 > 0$, and $c_0 > 0$, define explicitly
+\begin{equation}\label{eq:tail-pad-params}
+  t := 2 M \left(\frac{v_0}{c_0}\right)^{p-1}, \qquad
+  \delta := \min\!\left(v_0\bigl((3/2)^{1/(p-1)} - 1\bigr),\;
+                        \left(\frac{p\, v_0^{p-1}}{4\, t^{2p}}\right)^{1/(p-1)}\right) > 0.
+\end{equation}
+Then
+\begin{equation}\label{eq:tail-pad-ineq}
+  M\Bigl(2(t^2 \delta)^p + 2\bigl((v_0 + \delta)^p - v_0^p\bigr)\Bigr)
+  < 2(t\delta)^p + 2\bigl((c_0 + t\delta)^p - c_0^p\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By convexity of $x \mapsto x^p$ ($p > 1$) and the Mean Value Theorem,
+$(c_0 + t\delta)^p - c_0^p \ge p c_0^{p-1} t\delta = 2 M p v_0^{p-1} \delta$, so the
+right-hand side of~\eqref{eq:tail-pad-ineq} is at least $4 M p v_0^{p-1} \delta$.
+For the left-hand side, $\delta \le v_0((3/2)^{1/(p-1)} - 1)$ implies
+$(v_0 + \delta)^{p-1} \le \tfrac{3}{2} v_0^{p-1}$, hence by the Mean Value Theorem
+$(v_0 + \delta)^p - v_0^p \le p(v_0 + \delta)^{p-1}\delta \le \tfrac{3}{2} p v_0^{p-1}\delta$.
+Meanwhile, $\delta^{p-1} \le p v_0^{p-1} / (4 t^{2p})$ gives
+$(t^2 \delta)^p = t^{2p} \delta^{p-1} \delta \le \tfrac{1}{4} p v_0^{p-1} \delta$.
+Therefore the left-hand side of~\eqref{eq:tail-pad-ineq} is at most
+$M \cdot 2(\tfrac{1}{4} + \tfrac{3}{2}) p v_0^{p-1} \delta = \tfrac{7}{2} M p v_0^{p-1}\delta
+< 4 M p v_0^{p-1} \delta$.
+\end{proof}
+
+\subsection{Fixed \texorpdfstring{$(n = 5, m = 2)$}{(n = 5, m = 2)} all-\texorpdfstring{$p$}{p} beat of Hernandez and strict parity monotonicity}
+For $k \in \N$ (corresponding to dimension $n = k + 3 \ge 3$) and a nonnegative weight
+vector $v = (v_0, \dots, v_{k+1}) \in \R_{\ge 0}^{k+2}$ with $\sum_j v_j > 0$, define the
+palindromic edge weights $c_j(v) := \sqrt{v_j v_{k+1-j}}$ ($0 \le j \le k+1$) and the
+palindromic numerator, denominator, and dimension-$n$ supremum constant
+\begin{align}
+  N_{k+3}(p, v) &:= c_0^p + \sum_{j=0}^{k} (c_j + c_{j+1})^p + c_{k+1}^p, \label{eq:palin-N}\\
+  D_{k+3}(p, v) &:= v_0^p + \sum_{j=0}^{k} (v_{j+1} + v_{k+1-j})^p + v_0^p, \label{eq:palin-D}\\
+  K_p^{(k+3)} &:= \left(\sup_{v \in \Delta_{k+2}} \frac{N_{k+3}(p, v)}{D_{k+3}(p, v)}\right)^{1/p}, \label{eq:palin-K}
+\end{align}
+where $\Delta_{k+2} := \{v \in \R_{\ge 0}^{k+2} : \sum_{j=0}^{k+1} v_j = 1\}$ is the
+standard simplex (\leanid{MI09.Lower.palinEdge}, \leanid{MI09.Lower.palinNum},
+\leanid{MI09.Lower.palinDen}, \leanid{MI09.Lower.Kpow}, \leanid{MI09.Lower.Kval}).
+Every $v \in \Delta_{k+2}$ is realized explicitly by a pair of real $(k+3) \times (k+3)$
+matrices as follows: with standard basis $e_0, \dots, e_{k+2} \in \R^{k+3}$, set for each
+integer $0 \le j < (k+1)/2$,
+\[
+  u^{(j),\pm} := \sqrt{v_j}\, e_j \pm \sqrt{v_{k+1-j}}\, e_{k+1-j}, \qquad
+  v^{(j),\pm} := \sqrt{v_{k+1-j}}\, e_{j+1} \pm \sqrt{v_j}\, e_{k+2-j},
+\]
+and when $k + 1 = 2m$ is even also set $u^{(m)} := \sqrt{v_m}\, e_m$ and
+$v^{(m)} := \sqrt{v_m}\, e_{m+1}$. Forming $(A_1, A_2) := (A_+, A_-)$ via
+\[
+  A_{\pm} := \sum_{0 \le j < (k+1)/2} u^{(j),\pm} (v^{(j),\pm})^{\mathsf{T}}
+             + \mathbf{1}_{2 \mid (k+1)}\, u^{(m)} (v^{(m)})^{\mathsf{T}},
+\]
+the component left vectors have pairwise disjoint supports, the component right vectors
+have pairwise disjoint supports, and every component is norm-balanced; hence the immediate
+multi-component generalization of Lemma~\ref{lem:orth-pair} gives
+$S(A_1) + S(A_2) = \diag(v_0, v_1 + v_{k+1}, \dots, v_{k+1} + v_1, v_0)$, while
+$A_1 + A_2 = \sum_{j=0}^{k+1} 2 c_j(v)\, e_j e_{j+1}^{\mathsf{T}}$ yields
+$S(A_1 + A_2) = \diag(c_0, c_0 + c_1, \dots, c_k + c_{k+1}, c_{k+1})$, so
+$K_p^{(n)} \le c_p^{\sym}(2, n)$ for every $n \ge 3$. (At $n = 3$, $v = (a^2, 1)$
+with $a = 2^{(1-1/p)/2}$ gives exact balance $N_3(p, v)/D_3(p, v) = L_p^p$.)
+
+\begin{theorem}[Fixed-$(n=5, m=2)$ all-$p$ lower bound and strict parity monotonicity,
+Theorem~3C]\label{thm:3C}
+Let $p \in (1, \infty)$ be any finite real exponent.
+\begin{enumerate}[leftmargin=1.8em,label=(\roman*)]
+  \item \textup{(\leanid{MI09.Lower.mi09_thm3C_dim5_beats_hernandez}, unconditional)}
+  Set $a := 2^{(1 - 1/p)/2}$, $M := L_p^p = 2^{(p-3)/2} + 2^{-(p+1)/2}$, and let $(t, \delta)$
+  be given by~\eqref{eq:tail-pad-params} with $v_0 = a^2$ and $c_0 = a$. Define the real
+  $5 \times 5$ matrices $A_1, A_2 \in \M{5}$ by
+  \begin{equation}\label{eq:wit5-def}
+    A_1 := u_1^+ (v_1^+)^{\mathsf{T}} + u_2^+ (v_2^+)^{\mathsf{T}}, \qquad
+    A_2 := u_1^- (v_1^-)^{\mathsf{T}} + u_2^- (v_2^-)^{\mathsf{T}},
+  \end{equation}
+  where
+  \begin{align*}
+    u_1^{\pm} &= (t\sqrt{\delta},\, 0,\, 0,\, \pm\sqrt{\delta},\, 0)^{\mathsf{T}}, &
+    v_1^{\pm} &= (0,\, \sqrt{\delta},\, 0,\, 0,\, \pm t\sqrt{\delta})^{\mathsf{T}},\\
+    u_2^{\pm} &= (0,\, a,\, \pm 1,\, 0,\, 0)^{\mathsf{T}}, &
+    v_2^{\pm} &= (0,\, 0,\, 1,\, \pm a,\, 0)^{\mathsf{T}}.
+  \end{align*}
+  Then
+  \[
+    \frac{\|S(A_1 + A_2)\|_p}{\|S(A_1) + S(A_2)\|_p} > L_p,
+  \]
+  and hence $c_p^{\sym}(2, 5) > L_p$ for every finite $p \in (1, \infty)$.
+  \item \textup{(Unconditional: \leanid{MI09.Lower.Kpow_gt_one_and_strict_mono},
+  \leanid{MI09.Lower.mi09_thm3C_parity_strict_mono})}
+  For every integer $n \ge 3$ and every $p \in (1, \infty)$,
+  \[
+    1 < K_p^{(n)} < K_p^{(n+2)}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(i)} For both sign choices $\pm$, the vector pairs satisfy
+$\langle u_1^{\pm}, u_2^{\pm} \rangle = 0$, $\langle v_1^{\pm}, v_2^{\pm} \rangle = 0$,
+$\|u_1^{\pm}\|_2^2 = \|v_1^{\pm}\|_2^2 = (t^2 + 1)\delta$, and
+$\|u_2^{\pm}\|_2^2 = \|v_2^{\pm}\|_2^2 = a^2 + 1$.
+Lemma~\ref{lem:orth-pair} gives explicitly
+\[
+  S(A_1) + S(A_2) = \diag\bigl(t^2 \delta,\, a^2 + \delta,\, 2,\, a^2 + \delta,\, t^2 \delta\bigr),
+\]
+while $A_1 + A_2$ is the strict superdiagonal matrix with superdiagonal entries
+$(2t\delta,\, 2a,\, 2a,\, 2t\delta)$, so
+\[
+  S(A_1 + A_2) = \diag\bigl(t\delta,\, a + t\delta,\, 2a,\, a + t\delta,\, t\delta\bigr).
+\]
+Hence
+\begin{align*}
+  \|S(A_1 + A_2)\|_p^p &= 2(t\delta)^p + 2(a + t\delta)^p + (2a)^p,\\
+  \|S(A_1) + S(A_2)\|_p^p &= 2(t^2 \delta)^p + 2(a^2 + \delta)^p + 2^p.
+\end{align*}
+At $a = 2^{(1-1/p)/2}$, we have $a^p = 2^{(p-1)/2}$ and $(a^2)^p = 2^{p-1}$, giving the
+exact $n = 3$ balance identity
+$2 a^p + (2a)^p = L_p^p (2 (a^2)^p + 2^p)$ (\leanid{MI09.Lower.hernandez_balance_eq}).
+Adding the strict increment~\eqref{eq:tail-pad-ineq} from Lemma~\ref{lem:tail-pad} yields
+$L_p^p \|S(A_1) + S(A_2)\|_p^p < \|S(A_1 + A_2)\|_p^p$, and taking $p$-th roots proves~(i).
+
+\textbf{(ii)} We prove simultaneously by strong induction on $k \in \N$ ($n = k+3$) that
+$1 < (K_p^{(k+3)})^p$ and $(K_p^{(k+3)})^p < (K_p^{(k+5)})^p$.
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Compactness and attainment} (\leanid{MI09.Lower.exists_simplex_maximizer}):
+  On the compact simplex $\Delta_{k+2}$, $D_{k+3}(p, v) > 0$ everywhere and the ratio
+  $N_{k+3}(p, v) / D_{k+3}(p, v)$ is continuous and scale-invariant; thus there exists a
+  maximizer $v^* \in \Delta_{k+2}$ attaining $(K_p^{(k+3)})^p$.
+  \item \emph{Base cases $k = 0$ ($n = 3$) and $k = 1$ ($n = 4$):}
+  For $k = 0$, testing $w = (a^2, 1)$ with $a = 2^{(1-1/p)/2}$ gives
+  $(K_p^{(3)})^p \ge L_p^p = \tfrac{1}{2}(x + x^{-1}) > 1$ for $x = 2^{(p-1)/2} > 1$
+  (\leanid{MI09.Lower.Kpow_zero_gt_one}).
+  For $k = 1$ ($n = 4$), test $w = (4\delta, 1, \delta)$ with
+  $\delta := \min(\tfrac{1}{4}, (p / (2 \cdot 4^p))^{1/(p-1)}) > 0$
+  (\leanid{MI09.Lower.Kpow_one_gt_one}). Then
+  $N_4(p, w) = 2(2\delta)^p + 2(1 + 2\delta)^p$ and
+  $D_4(p, w) = 2(4\delta)^p + 2(1 + \delta)^p$. Convexity yields
+  $(1 + 2\delta)^p - (1 + \delta)^p \ge p(1+\delta)^{p-1}\delta \ge p\delta$, whereas
+  $(4\delta)^p = 4^p \delta^{p-1} \delta \le \tfrac{p}{2}\delta$, so
+  $N_4(p, w) > D_4(p, w)$ and $(K_p^{(4)})^p > 1$.
+  For $k = k' + 2 \ge 2$, the inductive hypothesis at $k'$ immediately implies
+  $1 < (K_p^{(k'+3)})^p < (K_p^{(k'+5)})^p$.
+  \item \emph{Elimination of boundary zeros} (\leanid{MI09.Lower.boundary_trim_reduction}):
+  Let $v^* \in \Delta_{k+2}$ attain $(K_p^{(k+3)})^p$, and suppose for contradiction that
+  $v^*_0 = 0$ or $v^*_{k+1} = 0$. Then $c_0(v^*) = c_{k+1}(v^*) = 0$.
+  \begin{itemize}[leftmargin=1.4em]
+    \item If $k = 0$, then $N_3(p, v^*) = 0$, contradicting $(K_p^{(3)})^p > 1$.
+    \item If $k = 1$, then $c_1(v^*) = v^*_1$, so
+    $N_4(p, v^*) = 2(v^*_1)^p \le 2(v^*_1 + v^*_2)^p \le D_4(p, v^*)$, contradicting
+    $(K_p^{(4)})^p > 1$.
+    \item If $k = k' + 2 \ge 2$, let $u := (v^*_1, \dots, v^*_{k'+2}) \in \R_{\ge 0}^{k'+2}$
+    be the trimmed vector (\leanid{MI09.Lower.trimVec}). Because $c_0(v^*) = c_{k'+3}(v^*) = 0$,
+    every remaining edge satisfies $c_{j+1}(v^*) = c_j(u)$, yielding
+    $N_{k'+5}(p, v^*) = N_{k'+3}(p, u)$ and
+    $D_{k'+3}(p, u) \le D_{k'+5}(p, v^*)$. If $\sum u_i = 0$ then $N_{k'+5}(p, v^*) = 0$,
+    contradicting $(K_p^{(k'+5)})^p > 1$; otherwise,
+    $(K_p^{(k'+5)})^p = N_{k'+3}(p, u) / D_{k'+5}(p, v^*) \le N_{k'+3}(p, u)/D_{k'+3}(p, u) \le (K_p^{(k'+3)})^p$,
+    contradicting the strong inductive hypothesis $(K_p^{(k'+3)})^p < (K_p^{(k'+5)})^p$.
+  \end{itemize}
+  \item \emph{Strict tail-padding step:} Thus $v^*_0 > 0$ and $v^*_{k+1} > 0$, hence
+  $c_0(v^*) = \sqrt{v^*_0 v^*_{k+1}} > 0$. Define the padded vector
+  $w := (t^2\delta, v^*_0, \dots, v^*_{k+1}, \delta) \in \R_{\ge 0}^{k+4}$
+  (\leanid{MI09.Lower.padVec}) using $(t, \delta)$ from Lemma~\ref{lem:tail-pad} with
+  $M = (K_p^{(k+3)})^p$, $v_0 = v^*_0$, and $c_0 = c_0(v^*)$. Direct index peeling gives
+  \begin{align*}
+    N_{k+5}(p, w) &= N_{k+3}(p, v^*) + 2(t\delta)^p + 2\bigl((c_0(v^*) + t\delta)^p - c_0(v^*)^p\bigr),\\
+    D_{k+5}(p, w) &= D_{k+3}(p, v^*) + 2(t^2\delta)^p + 2\bigl((v^*_0 + \delta)^p - (v^*_0)^p\bigr).
+  \end{align*}
+  Since $N_{k+3}(p, v^*) = M\, D_{k+3}(p, v^*)$, Lemma~\ref{lem:tail-pad} gives
+  $M\, D_{k+5}(p, w) < N_{k+5}(p, w)$, whence
+  $(K_p^{(k+3)})^p < N_{k+5}(p, w)/D_{k+5}(p, w) \le (K_p^{(k+5)})^p$.
+\end{itemize}
+Taking $p$-th roots yields $K_p^{(n)} < K_p^{(n+2)}$ for all $n \ge 3$.
+\end{proof}
+
+Tables~\ref{tab:thm3c-dim5} and~\ref{tab:thm3c-parity} report $50$-digit verified
+evaluations of the exact $5 \times 5$ matrix witness~\eqref{eq:wit5-def} across six orders
+of magnitude of $p - 1$, and of the odd and even tail-padding chains from Theorem~\ref{thm:3C}.
+
+\begin{table}[ht]
+\centering
+\caption{Direct $50$-digit matrix verification of the fixed-$(n=5, m=2)$ witness
+$(A_1, A_2)$ from Theorem~\ref{thm:3C}(i) beating Hernandez's lower bound $L_p$ across
+$p \in [1.001, 100]$ (verified directly on the $5 \times 5$ matrices by
+\texttt{anc/verify\_mi09\_p\_ne\_2.py}).}
+\label{tab:thm3c-dim5}
+\small
+\begin{tabular}{@{}rccc@{}}
+\toprule
+Exponent $p$ & Witness Ratio $\|S(A_1+A_2)\|_p / \|S(A_1)+S(A_2)\|_p$ & Hernandez $L_p$ & Strict Gap $> 0$ \\
+\midrule
+$1.001$ & $1.00000005999663\ldots$ & $1.00000005999663\ldots$ & $+2.252 \times 10^{-1205}$ \\
+$1.10$  & $1.00054600908102\ldots$ & $1.00054600908079\ldots$ & $+2.353 \times 10^{-13}$ \\
+$1.25$  & $1.00300680657918\ldots$ & $1.00300358350440\ldots$ & $+3.223 \times 10^{-6}$ \\
+$1.50$  & $1.01060362767734\ldots$ & $1.01000950417155\ldots$ & $+5.941 \times 10^{-4}$ \\
+$2.00$  & $1.03499114890392\ldots$ & $1.02988357195355\ldots$ & $+5.108 \times 10^{-3}$ \\
+$3.00$  & $1.08358668395173\ldots$ & $1.07721734501594\ldots$ & $+6.369 \times 10^{-3}$ \\
+$5.00$  & $1.16360315270241\ldots$ & $1.16271101521949\ldots$ & $+8.921 \times 10^{-4}$ \\
+$10.00$ & $1.27481036460652\ldots$ & $1.27480934641921\ldots$ & $+1.018 \times 10^{-6}$ \\
+$50.00$ & $1.38510946811092\ldots$ & $1.38510946811092\ldots$ & $+8.628 \times 10^{-31}$ \\
+$100.00$& $1.39958586559519\ldots$ & $1.39958586559519\ldots$ & $+6.748 \times 10^{-61}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Explicit tail-padding lower-bound chains illustrating strict parity monotonicity
+from Theorem~\ref{thm:3C}(ii) starting from the Lean base vectors at $n = 3$ and $n = 4$
+(every strict inequality $r_3 < r_5 < r_7$ and $1 < r_4 < r_6 < r_8$ holds to full
+$50$-digit precision even where entries agree at the ninth decimal place).}
+\label{tab:thm3c-parity}
+\small
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+$p$ & Odd $n=3$ & Odd $n=5$ & Odd $n=7$ & Even $n=4$ & Even $n=6$ & Even $n=8$ \\
+\midrule
+$1.25$ & $1.003003584$ & $1.003006807$ & $1.003006807^+$ & $1.000105809$ & $1.000105809^+$ & $1.000105809^{++}$ \\
+$1.50$ & $1.010009504$ & $1.010603628$ & $1.010603671$   & $1.005880700$ & $1.005882059$   & $1.005882059^+$ \\
+$2.00$ & $1.029883572$ & $1.034991149$ & $1.034992560$   & $1.037019689$ & $1.037081194$   & $1.037081196$ \\
+$3.00$ & $1.077217345$ & $1.083586684$ & $1.083586740$   & $1.085896868$ & $1.085986015$   & $1.085986015^+$ \\
+$5.00$ & $1.162711015$ & $1.163603153$ & $1.163603153^+$ & $1.139467663$ & $1.139472945$   & $1.139472945^+$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Dimension-Three Rank-One Pitchfork Bifurcation}
+\label{sec:thm3e}
+
+Theorem~\ref{thm:3C} beats $L_p$ for all $p > 1$ by raising the dimension from $n = 3$ to
+$n = 5$. A natural question is whether Hernandez's bound $L_p$ is already sharp at
+dimension $n = 3$ with $m = 2$ matrices. Remarkably, we prove that the symmetric $n = 3$
+extremizer undergoes an analytic \emph{pitchfork bifurcation} at a unique critical
+exponent $p_* = 1.41546662\ldots \in (1.4154, 1.4155)$, so that even two $3 \times 3$
+\emph{rank-one} real matrices strictly beat $L_p$ for every $p \in (1, p_*)$.
+
+\subsection{Symmetry-breaking rank-one family and pitchfork functional}
+For parameters $s > 0$ and $|t| < \min(1, s)$, define four vectors in $\R^3$ and two
+real rank-one matrices $A_1(s,t), A_2(s,t) \in \M{3}$
+(\leanid{MI09.Lower.wit3A1}, \leanid{MI09.Lower.wit3A2}):
+\begin{align}
+  u_{\pm}(s, t) &:= \bigl(\sqrt{s + t},\, \pm\sqrt{1 - t},\, 0\bigr)^{\mathsf{T}}, &
+  v_{\pm}(s, t) &:= \bigl(0,\, \sqrt{1 + t},\, \pm\sqrt{s - t}\bigr)^{\mathsf{T}}, \nonumber\\
+  A_1(s, t) &:= u_+(s, t)\, v_+(s, t)^{\mathsf{T}}, &
+  A_2(s, t) &:= u_-(s, t)\, v_-(s, t)^{\mathsf{T}}. \label{eq:wit3-def}
+\end{align}
+Notice $\|u_\pm\|_2^2 = \|v_\pm\|_2^2 = s + 1$ for every admissible $(s, t)$. Applying
+Lemma~\ref{lem:orth-pair} (with second component zero) and directly squaring the
+superdiagonal sum $A_1 + A_2$ yields exact diagonal symmetric moduli:
+\begin{align}
+  S(A_1(s,t)) + S(A_2(s,t)) &= \diag(s + t,\, 2,\, s - t), \label{eq:wit3-den}\\
+  S(A_1(s,t) + A_2(s,t)) &= \diag\bigl(c_1(s,t),\, c_1(s,t) + c_2(s,t),\, c_2(s,t)\bigr), \label{eq:wit3-num}
+\end{align}
+where $c_1(s,t) := \sqrt{(s+t)(1+t)}$ and $c_2(s,t) := \sqrt{(1-t)(s-t)}$.
+Thus the Schatten-$p$ $p$-th powers are
+\begin{equation}\label{eq:N3-D3-def}
+  N_3(p, s, t) := c_1^p + (c_1 + c_2)^p + c_2^p, \qquad
+  D_3(p, s, t) := (s + t)^p + 2^p + (s - t)^p
+\end{equation}
+(\leanid{MI09.Lower.N3_fn}, \leanid{MI09.Lower.D3_fn}). At $t = 0$ and
+$s = a^2 = 2^{1-1/p}$, we have $c_1 = c_2 = a$ and
+$N_3(p, a^2, 0) / D_3(p, a^2, 0) = L_p^p$.
+
+Since $N_3$ and $D_3$ are even in $t$, the first $t$-derivative of
+$\phi(t) := N_3(p, a^2, t) - L_p^p D_3(p, a^2, t)$ vanishes at $t = 0$, while its second
+derivative at $t = 0$ equals $\phi''(0) = N_3(p, a^2, 0)\, g(p)$, where
+\begin{equation}\label{eq:g-pitchfork}
+  g(p) := \frac{p\Bigl(-a^{p-4}\bigl(2^p + 2a^{2p}\bigr)
+    \bigl(2^p(a^2-1)^2 + 4(a^4+1) - 2p(a^2+1)^2\bigr)
+    - 8 a^{2p-4}\bigl(2a^p + (2a)^p\bigr)(p-1)\Bigr)}
+    {4\bigl(2^p + 2a^{2p}\bigr)\bigl(2a^p + (2a)^p\bigr)}
+\end{equation}
+(\leanid{MI09.Lower.g_pitchfork}).
+
+\subsection{Exact algebraic reduction and global uniqueness of \texorpdfstring{$p_*$}{p*}}
+Setting $y := a^2 = 2^{1 - 1/p}$ and $z := 2^p$ (so $a^{2p} = z/2$ and $(2a)^p = z a^p$),
+exact rational simplification (\leanid{MI09.Lower.g_pitchfork_eq_H}) reduces~\eqref{eq:g-pitchfork}
+to
+\begin{equation}\label{eq:g-to-H}
+  g(p) = \frac{p\, H(p)}{4 y^2 (2 + z)},
+\end{equation}
+where $H(p) := A(p)\, y^2 + B(p)\, y + C(p)$ with $A(p) := 2p - z - 4$,
+$B(p) := 4p + 2z$, and $C(p) := -2pz - 2p + z$, or explicitly in exponential form
+(\leanid{MI09.Lower.H_pitchfork}):
+\begin{equation}\label{eq:H-explicit}
+  H(p) = (8p - 16)2^{-2/p} + 8p\, 2^{-1/p} - 2p - (2p - 1)2^p
+         - 4 \cdot 2^{p - 2/p} + 4 \cdot 2^{p - 1/p}.
+\end{equation}
+
+\begin{theorem}[Analytic pitchfork threshold and $n = 3$ beats of $L_p$,
+Theorem~3E]\label{thm:3E}
+The following hold unconditionally (all formalized in Lean~4.27.0):
+\begin{enumerate}[leftmargin=1.8em,label=(\roman*)]
+  \item \textup{(\leanid{MI09.Lower.mi09_thm3E_pitchfork_unique_threshold})}
+  There exists a unique root $p_* \in (1, \infty)$ of $g(p) = 0$. It satisfies
+  \[
+    1.4154 < p_* < 1.4155
+    \qquad (p_* = 1.415466624612347599\ldots),
+  \]
+  with $g(p) > 0$ for every $p \in (1, p_*)$ and $g(p) < 0$ for every $p \in (p_*, \infty)$.
+  \item \textup{(\leanid{MI09.Lower.mi09_thm3E_dim3_beats_hernandez_of_g_pos},
+  \leanid{MI09.Lower.mi09_thm3E_dim3_beats_hernandez_all_lt_pstar})}
+  For every $p \in (1, p_*)$, there exist real vectors $u_1, v_1, u_2, v_2 \in \R^3$ such
+  that the rank-one matrices $A_1 = u_1 v_1^{\mathsf{T}}$ and
+  $A_2 = u_2 v_2^{\mathsf{T}}$ satisfy
+  \[
+    \frac{\|S(A_1 + A_2)\|_p}{\|S(A_1) + S(A_2)\|_p} > L_p,
+  \]
+  and hence $c_p^{\sym}(2, 3) > L_p$ for all $p \in (1, p_*)$.
+  \item \textup{(\leanid{MI09.Lower.mi09_thm3E_dim3_witness_p_five_fourths})}
+  At $p = 5/4$, the concrete rational-parameter rank-one pair
+  $A_1 = A_1(23/20, 2/5)$, $A_2 = A_2(23/20, 2/5)$ strictly beats $L_{5/4}$, achieving
+  \[
+    \frac{\|S(A_1 + A_2)\|_{5/4}}{\|S(A_1) + S(A_2)\|_{5/4}}
+    = 1.00305640218\ldots > L_{5/4} = 1.00300358350\ldots
+    \quad (\text{gap } +5.28187 \times 10^{-5}).
+  \]
+  \textup{(The algebraic parameter $s = 2^{1/5}$, $t = 2/5$ achieves
+  $1.00305884276\ldots$, gap $+5.52593 \times 10^{-5}$.)}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By~\eqref{eq:g-to-H}, $g(p)$ has the exact same sign as $H(p)$ on $(0, \infty)$.
+
+\textbf{Step 1: Global negativity on $[2, \infty)$ (\leanid{MI09.Lower.H_pitchfork_neg_of_ge_two}).}
+Expanding $4 A H$ yields the exact polynomial identity
+\begin{equation}\label{eq:4AH-sos}
+  4 A H = (2 A y + B)^2 + 8(z - 2p)(z + 2)(p - 1).
+\end{equation}
+For $p \ge 2$, convexity of $2^p$ gives $z = 2^p \ge 2p$ (with equality only at $p = 2$),
+so $A = 2p - z - 4 \le -4 < 0$ and the second term in~\eqref{eq:4AH-sos} is nonnegative.
+Moreover, if $p = 2$ then $z = 4$, $y = \sqrt{2}$, $A = -4$, $B = 16$, and
+$2Ay + B = 16 - 8\sqrt{2} > 0$; if $p > 2$ then $z > 2p$ so the second term is strictly
+positive. Hence $4AH > 0$ with $A < 0$, forcing $H(p) < 0$ for all $p \ge 2$.
+
+\textbf{Step 2: Strict negativity of $H'''(p)$ on $[1, 2]$.}
+Let $L := \ln 2 \in (0.693, 0.694)$ (\leanid{MI09.Lower.log_two_bounds}) and $x := 1/p \in [1/2, 1]$.
+Differentiating the five exponential terms
+$f_1(p) = (8p-16)e^{-2L/p}$, $f_2(p) = 8p e^{-L/p}$, $f_3(p) = -(2p-1)e^{Lp}$,
+$f_4(p) = -4 e^{L(p-2/p)}$, and $f_5(p) = 4 e^{L(p-1/p)}$ of~\eqref{eq:H-explicit} three
+times produces four grouped terms:
+\begin{align*}
+  f_1'''(p) &= -\frac{32 L}{p^6} e^{-2L/p}
+    \Bigl[(6 - 9L + 2L^2) + (12 - 6L - 2L^2)(p-1) + (6 + 3L)(p-1)^2\Bigr] < 0,\\
+  f_2'''(p) &= -\frac{8 L^2 (3p - L)}{p^5} e^{-L/p} < 0,\\
+  f_4'''(p) &= -\frac{4 L e^{L(p-2/p)}}{1 + 2x^2}
+    \Bigl[\bigl(L(1 + 2x^2)^2 - 6x^3\bigr)^2 + 12 x^4 (1 - x^2)\Bigr] \le 0,\\
+  f_3'''(p) + f_5'''(p) &= e^{Lp}\Bigl[4 e^{-Lx} L\, P_1(x) - (2Lp - L + 6) L^2\Bigr],
+\end{align*}
+where $P_1(x) := L^2 (1 + x^2)^3 - 6 L x^3 (1 + x^2) + 6 x^4$.
+To bound $P_1(x)$ uniformly on $x \in [1/2, 1]$, set $a := 2x - 1 \ge 0$ and
+$b := 2 - 2x \ge 0$ ($a + b = 1$). Replacing $L$ by $694/1000$ in the positive term and
+$693/1000$ in the negative term yields the exact $7$-term positive Bernstein identity
+(\leanid{MI09.Lower.P1_bernstein_bound}):
+\begin{align*}
+  \frac{8}{5} - P_1^{\mathrm{hi}}(x)
+  &= \frac{983}{15625} a^6 + \frac{95319}{62500} a^5 b + \frac{857577}{125000} a^4 b^2
+   + \frac{6329479}{500000} a^3 b^3 \\
+  &\quad + \frac{4601229}{400000} a^2 b^4 + \frac{829449}{160000} a b^5
+   + \frac{119551}{128000} b^6 \ge 0,
+\end{align*}
+certifying $P_1(x) \le 8/5$. Since $e^{-Lx} \le e^{-L/2} = 1/\sqrt{2} < 71/100$ and
+$p \ge 1$, we obtain
+\[
+  4 e^{-Lx} L P_1(x) \le 4 \cdot \frac{71}{100} \cdot \frac{694}{1000} \cdot \frac{8}{5}
+  = 3.153536 < 3.214306557
+  = \left(6 + \frac{693}{1000}\right)\!\left(\frac{693}{1000}\right)^2
+  \le (2Lp - L + 6)L^2,
+\]
+so $f_3'''(p) + f_5'''(p) < 0$, and therefore $H'''(p) < 0$ for all $p \in [1, 2]$.
+
+\textbf{Step 3: Double Rolle, IVT, and certified brackets.}
+Direct evaluation at $p = 1$ gives $H(1) = 0$, $H'(1) = 0$, and
+$H''(1) = 8 L (1 - L) > 0$. Because $H''' < 0$ on $[1, 2]$, $H''$ is strictly decreasing
+on $[1, 2]$. If $H$ had two distinct roots $1 < p_1 < p_2 \le 2$, applying Rolle's theorem
+to $H$ on $[1, p_1]$ and $[p_1, p_2]$ would yield $1 < c_1 < c_2 < 2$ with
+$H'(c_1) = H'(c_2) = 0$; applying Rolle's theorem again to $H'$ on $[1, c_1]$ and
+$[c_1, c_2]$ would yield $1 < d_1 < d_2 < 2$ with $H''(d_1) = H''(d_2) = 0$, contradicting
+strict monotonicity of $H''$. Thus $H$ has at most one root in $(1, 2]$, and none in
+$[2, \infty)$ by Step~1.
+
+Using certified dyadic rational Taylor brackets for $\exp(2^{-k})$ ($k = -1, \dots, 14$),
+we verify $H(1.4154) > 0$ (\leanid{MI09.Lower.H_pitchfork_pos_14154}) and
+$H(1.4155) < 0$ (\leanid{MI09.Lower.H_pitchfork_neg_14155}). By the Intermediate Value
+Theorem, there is a unique root $p_* \in (1.4154, 1.4155)$. Since $H(1) = H'(1) = 0$ and
+$H''(1) > 0$, $H$ is strictly positive immediately to the right of $1$; uniqueness of the
+root then forces $H(p) > 0$ on $(1, p_*)$ and $H(p) < 0$ on $(p_*, \infty)$, proving~(i).
+
+\textbf{Step 4: Wiring to real rank-one pairs and concrete $p = 5/4$ witness.}
+For any $p \in (1, p_*)$, $g(p) > 0$ implies $\phi''(0) = N_3(p, a^2, 0)\, g(p) > 0$
+while $\phi(0) = \phi'(0) = 0$; by the Mean Value Theorem, there exists a sufficiently
+small $t > 0$ with $t < \min(1, a^2)$ such that $\phi(t) > 0$, i.e.,
+$N_3(p, a^2, t) > L_p^p D_3(p, a^2, t)$, proving~(ii) via~\eqref{eq:wit3-den}--\eqref{eq:N3-D3-def}.
+Finally, at $p = 5/4$, $s = 23/20$, $t = 2/5$, pure integer-power bounds (2nd, 4th, 5th,
+and 8th powers verified by \texttt{norm\_num} in Lean~4) certify
+$L_{5/4}^{5/4} D_3(\tfrac{5}{4}, \tfrac{23}{20}, \tfrac{2}{5}) < N_3(\tfrac{5}{4}, \tfrac{23}{20}, \tfrac{2}{5})$,
+establishing~(iii).
+\end{proof}
+
+\section{Formal Verification Architecture, Audit Transparency, and Numerical Cross-Checks}
+\label{sec:verification}
+
+\subsection{Lean 4.27.0 suite architecture and audit}
+All three modules compile cleanly under Lean~4.27.0 (\texttt{leanprover/lean4:v4.27.0})
+over Mathlib~v4.27.0 with thread cap \texttt{-j 3}, zero compiler errors, zero compiler
+warnings, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero
+\texttt{unsafe}, zero \texttt{implemented\_by}, zero \texttt{extern}, and zero custom
+axioms. Table~\ref{tab:lean-modules} summarizes the three verified modules.
+
+\begin{table}[ht]
+\centering
+\caption{Complete Lean~4.27.0 formalization inventory (\texttt{VerifyAxioms.lean} audits all $43$
+key declarations strictly within \texttt{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:lean-modules}
+\footnotesize
+\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+Module File & Lines & Bytes & \texttt{theorem}s & \texttt{lemma}s & \texttt{def}/\texttt{struct} & Audited \\
+\midrule
+\texttt{OperatorContractionAndWordExpansions.lean} & $4{,}230$ & $311{,}198$ & $24$ & $128$ & $16$ & $24/24$ \\
+\texttt{LowerBoundsAllPAndPitchfork.lean}          & $3{,}009$ & $184{,}649$ & $9$  & $131$ & $38$ & $19/19$ \\
+\texttt{VerifyAxioms.lean}                         & $65$      & $3{,}216$   & $0$  & $0$   & $0$  & $43/43$ check \\
+\midrule
+\textbf{Total} & $\mathbf{7{,}304}$ & $\mathbf{499{,}063}$ & $\mathbf{33}$ & $\mathbf{259}$ & $\mathbf{54}$ & $\mathbf{43/43}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Transparent inventory of unconditional vs.\ parameterized Lean declarations}
+Because Mathlib~v4.27.0 does not yet include the Araki--Lieb--Thirring inequality, King's
+$2\times 2$ block trace-norm inequality, Clarkson--McCarthy inequalities, or the
+Bhatia--Kittaneh AM--GM inequality, Module~1 isolates those classical operator inequalities
+explicitly as four named \texttt{Prop} parameters rather than declaring any custom
+\texttt{axiom}. Table~\ref{tab:lean-hypotheses} provides an exhaustive mapping between
+paper results, Lean identifiers, and hypothesis status.
+
+\begin{table}[ht]
+\centering
+\caption{Exact formalization status of every major theorem and named \texttt{Prop}
+interface across Modules~1 and~2 (zero custom axioms anywhere in the suite).}
+\label{tab:lean-hypotheses}
+\footnotesize
+\renewcommand{\leanid}[1]{{\normalfont\scriptsize\nolinkurl{#1}}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}@{}}
+\toprule
+Result & Lean~4 Declaration(s) & External Hypotheses in Lean \\
+\midrule
+Lemma~1B (Thm.~\ref{thm:lemma1b}) &
+\leanid{MI09.Upper.mi09_sqrt_contraction} &
+None (100\% unconditional) \\[4pt]
+
+Word expansions \& $p=4,5$ factorizations (Lem.~\ref{lem:word-expansions}--\ref{lem:eigen-amgm}, Thm.~\ref{thm:word-p4-p5}) &
+\leanid{MI09.Upper.trace_add_pow_three},
+\leanid{MI09.Upper.trace_add_pow_four},
+\leanid{MI09.Upper.trace_add_pow_five},
+\leanid{MI09.Upper.re_trace_psdPow_amgm},
+\leanid{MI09.Upper.re_trace_abab_le_a2b2},
+\leanid{MI09.Upper.word_ineq_p4_unconditional},
+\leanid{MI09.Upper.p5_separated_word_factorization} &
+None (100\% unconditional; zero ALT at $p = 4$; singular-valid at $p = 5$) \\[4pt]
+
+$p = 3, 5$ word bounds (Cor.~\ref{cor:word-p3-p5}) &
+\leanid{MI09.Upper.word_ineq_p3},
+\leanid{MI09.Upper.word_ineq_p5} &
+\leanid{MI09.Upper.ArakiLiebThirring} at $q = 3/2, 5/2$ (\cite{LiebThirring1976,Araki1990}) \\[4pt]
+
+Theorem~2 scalar bounds \& crossovers (Lem.~\ref{lem:scalar-p345}, Thm.~\ref{thm:upper-master}) &
+\leanid{MI09.Upper.thm2_scalar_p3_closed_form},
+\leanid{MI09.Upper.thm2_scalar_p3},
+\leanid{MI09.Upper.thm2_scalar_p4},
+\leanid{MI09.Upper.thm2_scalar_p5},
+\leanid{MI09.Upper.thm2_lt2_ratio_anti},
+\leanid{MI09.Upper.thm2_scalar_lt2_beats_zhang},
+\leanid{MI09.Upper.thm2_scalar_lt2_crossover_lower},
+\leanid{MI09.Upper.thm2_scalar_gt2_beats_zhang},
+\leanid{MI09.Upper.thm2_scalar_gt2_crossover_upper} &
+None (100\% unconditional over $\R$) \\[4pt]
+
+Theorem~2 master assembly (Thm.~\ref{thm:upper-master}) &
+\leanid{MI09.Upper.mi09_thm2_p3},
+\leanid{MI09.Upper.mi09_thm2_p4},
+\leanid{MI09.Upper.mi09_thm2_p5},
+\leanid{MI09.Upper.mi09_thm2_lt2_strict_beats_zhang},
+\leanid{MI09.Upper.mi09_thm2_gt2_strict_beats_zhang} &
+\leanid{MI09.Upper.Theorem2IntInputs},
+\leanid{MI09.Upper.Theorem2Lt2Inputs},
+\leanid{MI09.Upper.Theorem2Gt2Inputs} (proved in Prop.~\ref{prop:operator-bridge} from \cite{Araki1990,King2003,McCarthy1967,BhatiaKittaneh1990}) \\[4pt]
+
+Theorem~3C (fixed $n=5$ \& parity mono., Thm.~\ref{thm:3C}) &
+\leanid{MI09.Lower.mi09_thm3C_dim5_beats_hernandez},
+\leanid{MI09.Lower.Kpow_gt_one_and_strict_mono},
+\leanid{MI09.Lower.mi09_thm3C_parity_strict_mono},
+\leanid{MI09.Lower.tail_pad_strict_gt},
+\leanid{MI09.Lower.exists_simplex_maximizer},
+\leanid{MI09.Lower.Kpow_zero_gt_one},
+\leanid{MI09.Lower.Kpow_one_gt_one},
+\leanid{MI09.Lower.boundary_trim_reduction} &
+None (100\% unconditional on concrete $5\times 5$ matrices and \texttt{stdSimplex}) \\[4pt]
+
+Theorem~3E ($n=3$ pitchfork \& $p=5/4$ witness, Thm.~\ref{thm:3E}) &
+\leanid{MI09.Lower.mi09_thm3E_pitchfork_unique_threshold},
+\leanid{MI09.Lower.mi09_thm3E_dim3_beats_hernandez_of_g_pos},
+\leanid{MI09.Lower.mi09_thm3E_dim3_beats_hernandez_all_lt_pstar},
+\leanid{MI09.Lower.mi09_thm3E_dim3_witness_p_five_fourths},
+\leanid{MI09.Lower.g_pitchfork_eq_H},
+\leanid{MI09.Lower.log_two_bounds},
+\leanid{MI09.Lower.H_pitchfork_pos_14154},
+\leanid{MI09.Lower.H_pitchfork_neg_14155},
+\leanid{MI09.Lower.H_pitchfork_neg_of_ge_two} &
+None (100\% unconditional on concrete $3\times 3$ rank-one matrices) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent 50-digit symbolic and adversarial numerical verification}
+The companion ancillary script \texttt{anc/verify\_mi09\_p\_ne\_2.py} ($607$ lines,
+executed via \texttt{python -W error::SyntaxWarning anc/verify\_mi09\_p\_ne\_2.py} with
+single-threaded BLAS) independently cross-checks all four main sections with zero failures:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Lemma~1B stress test:} $500$ random full-rank and rank-deficient complex PSD
+  pairs ($n \in \{2,\dots,6\}$, including near-proportional pairs): $0$ violations of both
+  inequalities in~\eqref{eq:intro-lemma1b} (max signed gaps $-6.258 \times 10^{-7}$ and
+  $-2.588 \times 10^{-4}$).
+  \item \emph{Theorem~2 stress test:} $50$-digit computation of $p_{\mathrm{lo}}$,
+  $p_{\mathrm{hi}}$, $U_3^{\mathrm{int}}$, $U_4^{\mathrm{int}}$, $U_5^{\mathrm{int}}$, and
+  non-integer bounds; rank-deficient ($r = 2, n = 4$) word expansion check over $50$
+  complex trials (max relative error $4.517 \times 10^{-16}$, max $p=5$ word gap $0$);
+  and $2{,}000$ adversarial complex matrix tuples across five stress families (Ginibre,
+  rank-one outer products, perturbed nilpotent Jordan blocks, nearly cancelling opposite-sign
+  shifts, and rank-deficient/$G=0$ zero-summand tuples) for $n \in \{2,\dots,5\}$,
+  $m \in \{2,3,4\}$, and $p \in \{1.60, 1.75, 2.50, 3, 4, 5\}$: $0$ violations
+  (maximum observed ratios $1.0033$, $1.0051$, $1.0161$, $1.0208$, $1.0255$, and
+  $1.0278$, all well below the proved universal upper bounds).
+  \item \emph{Theorem~3C direct matrix check:} $50$-digit (up to $1400$-digit at
+  $p = 1.001$) direct matrix-square verification of $S(A_1) + S(A_2)$ and $S(A_1 + A_2)$
+  for~\eqref{eq:wit5-def} across $p \in \{1.001, 1.1, 1.25, 1.5, 2, 3, 5, 10, 50, 100\}$,
+  plus explicit odd/even parity chains ($n = 3,5,7$ and $n = 4,6,8$).
+  \item \emph{Theorem~3E symbolic and $50$-digit check:} Exact \texttt{SymPy} verification
+  (all symbolic differences identically $0$) of~\eqref{eq:g-to-H},~\eqref{eq:4AH-sos}, the
+  four-term $H'''(p)$ formulas, the $7$-term positive Bernstein certificate, and
+  $\phi''(0) = N_3(0)\, g(p)$; $50$-digit evaluation of $p_*$; and direct $3 \times 3$
+  matrix verification of both the rational witness $(23/20, 2/5)$ and the algebraic witness
+  $(2^{1/5}, 2/5)$ at $p = 5/4$.
+\end{enumerate}
+
+\section{Open Directions}
+\label{sec:open}
+
+Three concrete directions remain open for further work on Problem~\texttt{MI-09}:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Extending strict universal upper bounds beyond $[1.54073, 3.6276] \cup \{4, 5\}$.}
+  Improving $B_{\mathrm{BZ}}(p) = 2^{1-1/p}$ on the near-$L^1$ interval $(1, p_{\mathrm{lo}}]$
+  and improving $\sqrt{2}$ for non-integer $p > p_{\mathrm{hi}}$ (and integers $p \ge 6$)
+  likely requires finer multi-variable control of the joint singular-value distribution of
+  $H_S$ and $B_{PQ}$ beyond the single scalar ratio $u = C/G$.
+  \item \textbf{Exact large-dimension asymptotics.} Theorem~\ref{thm:3C}(ii) proves that
+  both odd and even palindromic sequences $K_p^{(2r+1)}$ and $K_p^{(2r+2)}$ are strictly
+  increasing for every $p \in (1, \infty)$; characterizing their limits
+  $\lim_{n \to \infty} K_p^{(n)}$ and whether they match $c_p^{\sym}$ (or whether
+  higher-rank or non-palindromic tuples strictly exceed them, as Theorem~\ref{thm:3E}
+  already shows for $n = 3$ on $(1, p_*)$) remains open.
+  \item \textbf{Formalizing classical Schatten-$p$ inequalities in Mathlib.} Formalizing
+  Araki--Lieb--Thirring~\cite{Araki1990}, King's $2\times 2$ block
+  inequality~\cite{King2003}, Clarkson--McCarthy~\cite{McCarthy1967}, and
+  Bhatia--Kittaneh~\cite{BhatiaKittaneh1990} in Mathlib would immediately instantiate the
+  four \texttt{Prop} interfaces of Module~1 without changing a single line of our scalar
+  optimization or assembly proofs.
+\end{enumerate}
+
+\par\medskip\noindent\textbf{Supplementary material.}\enspace
+The \proofhref{https://github.com/SamPetkov/mi09-schatten-p-triangle-lean}{companion repository on GitHub} contains the supporting material and a guide to its scope.
+The \href{https://hexagonmath.org/2612.01739v1}{original version on Hexagon} remains available.
+\par\medskip
+\begin{thebibliography}{17}
+
+\bibitem{Araki1990}
+H.~Araki,
+\emph{On an inequality of Lieb and Thirring},
+Lett.\ Math.\ Phys.\ \textbf{19} (1990), no.~2, 167--170,
+\url{https://doi.org/10.1007/BF01045887}.
+
+\bibitem{Bhatia1997}
+R.~Bhatia,
+\emph{Matrix Analysis},
+Graduate Texts in Mathematics, vol.~169, Springer, New York, 1997.
+
+\bibitem{Bhatia2007}
+R.~Bhatia,
+\emph{Positive Definite Matrices},
+Princeton Series in Applied Mathematics, Princeton Univ.\ Press, Princeton, NJ, 2007.
+
+\bibitem{BhatiaKittaneh1990}
+R.~Bhatia and F.~Kittaneh,
+\emph{On the singular values of a product of operators},
+SIAM J.\ Matrix Anal.\ Appl.\ \textbf{11} (1990), no.~2, 272--277.
+
+\bibitem{BhatiaKittaneh2000}
+R.~Bhatia and F.~Kittaneh,
+\emph{Notes on matrix arithmetic-geometric mean inequalities},
+Linear Algebra Appl.\ \textbf{308} (2000), no.~1--3, 203--211.
+
+\bibitem{BourinLee2026}
+J.-C.~Bourin and E.-Y.~Lee,
+\emph{Triangle inequalities for the operator symmetric modulus},
+preprint, 2026, \url{https://arxiv.org/abs/2602.19607}.
+
+\bibitem{BourinZhang2026}
+J.-C.~Bourin and T.~Zhang,
+\emph{Matrix Triangle Inequalities: Past, Present, and Future},
+preprint, Oct.\ 2026, \url{https://arxiv.org/abs/2610.30538}
+(accepted in \emph{Rev.\ Math.\ Phys.}).
+
+\bibitem{Carptopus2026}
+Carptopus,
+\emph{Sharp Schatten constants for the arithmetic symmetric modulus: dimension two and
+rank-two strata},
+MathExplore-Notes preprint, 15~Oct.\ 2026,
+\url{https://doi.org/10.5281/zenodo.23395582}.
+
+\bibitem{Clarkson1936}
+J.~A.~Clarkson,
+\emph{Uniformly convex spaces},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{40} (1936), no.~3, 396--414.
+
+\bibitem{Hernandez2026}
+D.~Hernandez,
+partial resolution contribution to \texttt{OpenProblemsInNLA} Problem~\texttt{MI-09}
+(exact dimension-two constants for unitarily invariant norms and $n \ge 3$ lower bound $L_p$),
+1~Dec.\ 2026,
+\url{https://github.com/ajt60gaibb/OpenProblemsInNLA/blob/main/references/hernandez-mi09-2026-12-01/SOLUTION.md}.
+
+\bibitem{HornJohnson2013}
+R.~A.~Horn and C.~R.~Johnson,
+\emph{Matrix Analysis},
+2nd ed., Cambridge University Press, Cambridge, 2013.
+
+\bibitem{King2003}
+C.~King,
+\emph{Inequalities for trace norms of $2\times 2$ block matrices},
+Comm.\ Math.\ Phys.\ \textbf{242} (2003), 531--545,
+\url{https://arxiv.org/abs/quant-ph/0302069}.
+
+\bibitem{LiebThirring1976}
+E.~H.~Lieb and W.~E.~Thirring,
+\emph{Inequalities for the moments of the eigenvalues of the Schr\"{o}dinger Hamiltonian
+and their relation to Sobolev inequalities},
+in \emph{Studies in Mathematical Physics: Essays in Honor of Valentine Bargmann}
+(E.~H.~Lieb, B.~Simon, and A.~S.~Wightman, eds.),
+Princeton Univ.\ Press, Princeton, NJ, 1976, pp.~269--303.
+
+\bibitem{McCarthy1967}
+C.~A.~McCarthy,
+\emph{$c_p$},
+Israel J.\ Math.\ \textbf{5} (1967), 249--271.
+
+\bibitem{OpenProblemsInNLA}
+\texttt{OpenProblemsInNLA},
+Problem~\texttt{MI-09} (\emph{Matrix inequalities and norms}),
+community problem repository,
+\url{https://github.com/ajt60gaibb/OpenProblemsInNLA}.
+
+\bibitem{Yu2026}
+Y.~Yu,
+\emph{Frobenius triangle bounds for the arithmetic symmetric modulus},
+Zenodo deposit, 29~Nov.\ 2026,
+\url{https://doi.org/10.5281/zenodo.24658455}.
+
+\bibitem{Zhang2026}
+T.~Zhang,
+\emph{Operator symmetric moduli and sharp triangle inequalities},
+preprint, Mar.\ 2026, \url{https://arxiv.org/abs/2603.01046}.
+
+\end{thebibliography}
+
+\end{document}
